@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.4b</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -10,7 +10,7 @@ footer{font-size:1em}#veil{position:absolute;inset:0;background:#07121dbb;displa
 </style>
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button></header>
 <main><canvas id=field width=960 height=360></canvas><span id=scout></span><span id=notice></span><div id=veil><strong id=title></strong><div id=info></div><button id=go class=on></button></div></main>
-<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small>v0.0.4b</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
+<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small>v0.0.5</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
 <script>
 const g=field.getContext('2d'), colors=['#205aea','#d43c41'],levels=[10,30,50,100,150,250],dt=1/30;
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -46,10 +46,43 @@ $('scout').textContent='적 출격 슬롯　'+types.map((q,i)=>q[0]+' '+lineup[1
 
 wave++
 for(let s=0;s<2;s++){
-let k=0
-for(let i of lineup[s])for(let j=0;j<types[i][7];j++,k++){
-let x=93+Math.floor(k/11)*16
-units.push({s,i,x:s?960-x:x,y:65+(k*7+4)%11*23,h:types[i][2],cd:0,hit:0})}}
+// Frontline and ranged reserves use separate ranks.
+let count=[0,0]
+for(let i of lineup[s])for(let j=0;j<types[i][7];j++){
+let rear=+(i===1||i===4),k=count[rear]++,rank=Math.floor(k/11)
+let x=(rear?112:172)-rank*20
+units.push({s,i,x:s?960-x:x,y:180+([0,-1,1,-2,2,-3,3,-4,4,-5,5][k%11])*23,
+ h:types[i][2],cd:0,hit:0,swing:0,dir:1-2*s,side:k%2?1:-1})}}
+}
+// Reuse grid buckets for nearby target search and contact resolution.
+const cell=40,grid=Array.from({length:240},()=>[])
+function rebuild(){
+ for(let bucket of grid)bucket.length=0
+ for(let a of units)grid[Math.floor(a.y/cell)*24+Math.floor(a.x/cell)].push(a)
+}
+function around(a,r,visit){
+ const x0=Math.max(0,Math.floor((a.x-r)/cell)),x1=Math.min(23,Math.floor((a.x+r)/cell))
+ const y0=Math.max(0,Math.floor((a.y-r)/cell)),y1=Math.min(9,Math.floor((a.y+r)/cell))
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)for(let u of grid[y*24+x])if(u!==a&&u.h>0)visit(u)
+}
+function spaceRanks(){
+ rebuild()
+ for(let a of units){
+ let px=0,py=0
+ around(a,22,u=>{
+ let dx=a.x-u.x,dy=a.y-u.y,d=dx*dx+dy*dy
+ let gap=a.s===u.s?18:16
+ if(d>=gap*gap)return
+ if(!d){dy=a.side;dx=a.dir;d=2}
+ let force=.47*(gap/Math.sqrt(d)-1)
+ px+=dx*force;py+=dy*force
+ })
+ a.px=px;a.py=py
+ }
+ for(let a of units){
+ a.x=Math.min(884,Math.max(76,a.x+Math.min(5,Math.max(-5,a.px))))
+ a.y=Math.min(316,Math.max(44,a.y+Math.min(5,Math.max(-5,a.py))))
+ }
 }
 function hurt(a,d){if(a.h<=0)return;a.h-=d;a.hit=4
 if(a.h<=0){kills[1-a.s]++;fx.push([a.x,a.y,0,0,10,10])}}
@@ -65,17 +98,30 @@ if(rand()<.35)i=[1,3,0,2,3][lineup[0][Math.floor(rand()*lineup[0].length)]]
 if(lineup[0].filter(t=>t===0).length>=lineup[0].length*.65&&rand()<.75)i=1
 buy(1,i);waveStart()}
 fx=fx.filter(p=>--p[4]>0)
+rebuild()
 for(let a of units){
 if(a.h<=0)continue
-a.hit--;a.cd--
-let q=types[a.i],enemy=1-a.s,dx=(enemy?885:75)-a.x,dy=185-a.y,d=dx*dx+dy*dy,b=null
-for(let u of units){
-if(u.s===a.s||u.h<=0)continue
-let x=u.x-a.x,y=u.y-a.y,r=x*x+y*y
-if(r<d){b=u;d=r;dx=x;dy=y}}
+a.hit--;a.cd--;a.swing--
+let q=types[a.i],enemy=1-a.s,dx=(enemy?885:75)-a.x,dy=Math.min(238,Math.max(132,a.y))-a.y
+let d=dx*dx+dy*dy,b=null,best=Math.min(d,155**2)
+around(a,160,u=>{
+ if(u.s===enemy){let r=dist2(a,u)
+ if(r<best){best=r;b=u}}
+})
+if(b){dx=b.x-a.x;dy=b.y-a.y;d=best}
 d=Math.sqrt(d)
-if(d>q[4]){a.x+=dx/d*q[5]*dt;a.y+=dy/d*q[5]*dt}
-else if(a.cd<=0){
+if(d>q[4]){
+ let speed=q[5]*dt
+ let vx=dx/d,vy=dy/d
+ if(!b&&Math.abs(dx)>165){vx=1-2*a.s;vy=0}
+ // Slide around a blocked ally instead of pushing straight through.
+ if(q[4]<60&&a.px*vx+a.py*vy<-.65){
+ let sign=a.y<80?1:a.y>280?-1:a.side
+ vy=vy*.35+.85*sign;vx*=.55
+ }
+ a.x+=vx*speed;a.y+=vy*speed
+}else if(a.cd<=0){
+a.swing=6;a.dir=dx>=0?1:-1
 a.cd=[21,28,24,26,36][a.i];fx.push([a.x,a.y,dx,dy,6,6,a.i])
 if(b){
 let impact=a.i===3&&!a.charged&&b.i!==2?16:0
@@ -88,12 +134,14 @@ if(a.i===4){
 }}
 else hp[enemy]=Math.max(0,hp[enemy]-q[3])}}
 units=units.filter(a=>a.h>0)
+spaceRanks()
 if(!hp[0]||!hp[1]||step>=9000){mode='end';panel(hp[0]===hp[1]?'무승부':hp[0]>hp[1]?'승리!':'패배',time()+' · 적 처치 '+kills[0]+' · 아군 손실 '+kills[1]+'<br>남은 본성 체력　'+hp.join(' / '),'한 판 더',start)}
 }
 function draw(){
 g.drawImage(bg,0,0)
 for(let a of units){
-let x=a.x,y=a.y+Math.sin(step*.32+a.x),s=a.s,r=1-2*s,c=a.hit>0?'#fff':colors[s]
+let s=a.s,r=a.swing>0?a.dir:1-2*s
+let x=a.x+r*(a.swing>0?2:0)-r*(a.hit>0?2:0),y=a.y+Math.sin(step*.32+a.x),c=a.hit>0?'#fff':colors[s]
 box(x-8,y+7,16,4,'#476934');box(x-6,y-9,12,18,'#21253d')
 if(a.i===3){box(x-10,y+3,20,7,'#874c30');box(x+r*10-3,y-3,6,10,'#bd7942')}
 box(x-5,y-3,10,6,'#ffd699');box(x-6,y-10,12,7,['#dce4ec','#286139','#adb5b8','#f6cb58','#763698'][a.i]);box(x-4,y-13,8,4,c);box(x+r*3,y-3,2,3,'#263046');box(x-5,y+2,10,6,c)
@@ -103,8 +151,9 @@ if(!a.i)box(x+r*4-4,y,8,8,c)
 if(a.i===4)box(x+r*7-1,y-10,5,5,'#fd8bff')
 if(a.h<types[a.i][2])box(x-6,y-16,12*a.h/types[a.i][2],2,'#fff289')}
 for(let [x,y,dx,dy,l,m,i] of fx){
-let f=1-l/m;if(m===10){for(let j=0;j<6;j++)box(x+Math.cos(j)*f*16,y+Math.sin(j)*f*15-8*f,4,4,j%2?'#fff':'#ffd560')}
-else {let k=i===1||i===4?f:1;box(x+dx*k-3,y+dy*k,8,3,i===4?'#ea8bff':'#fff9ad')}}
+let f=1-l/m;if(m===10){g.globalAlpha=1-f;box(x-6,y+f*9,12,5,'#463951');for(let j=0;j<6;j++)box(x+Math.cos(j)*f*16,y+Math.sin(j)*f*15-8*f,4,4,j%2?'#fff':'#ffd560');g.globalAlpha=1}
+else if(i===1||i===4){box(x+dx*f-3,y+dy*f,8,3,i===4?'#ea8bff':'#fff9ad')}
+else for(let j=-2;j<=2;j++)box(x+dx+j*2,y+dy+j*(2-f*4),3,3,'#fff2a0')}
 }
 function time(){return Math.floor(step/1800)+':'+String(Math.floor(step/30)%60).padStart(2,'0')}
 function hud(){
