@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.3</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.4b</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -10,7 +10,7 @@ footer{font-size:1em}#veil{position:absolute;inset:0;background:#07121dbb;displa
 </style>
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button></header>
 <main><canvas id=field width=960 height=360></canvas><span id=scout></span><span id=notice></span><div id=veil><strong id=title></strong><div id=info></div><button id=go class=on></button></div></main>
-<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small>v0.0.3</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
+<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small>v0.0.4b</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
 <script>
 const g=field.getContext('2d'), colors=['#205aea','#d43c41'],levels=[10,30,50,100,150,250],dt=1/30;
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -25,7 +25,7 @@ for(let a of [-30,30,0]){let y=a?130:94;box(x+a-12,y,24,86,'#f5dfb0');for(let i=
 box(x-14,197,28,46,'#402b29');box(x,36,2,28,'#493831');box(x+2,36,25,14,colors[s])}
 let bg=document.createElement('canvas');bg.width=960;bg.height=360;bg.getContext('2d').drawImage(field,0,0);
 // [병종, 가격, 체력, 공격력, 사거리, 속도, 유리한 상대, 출격 수]
-const types=[['검사',50,140,19,19,60,2,3],['궁수',60,74,17,128,60,0,2],['창병',50,108,18,32,60,3,3],['기병',70,180,28,23,84,1,2],['마법사',90,78,25,110,55,0,2]]
+const types=[['검사',60,140,19,19,60,2,3],['궁수',60,74,17,128,60,0,2],['창병',50,108,18,32,60,3,3],['기병',65,180,28,23,84,1,2],['마법사',90,78,25,102,55,0,2]]
 const $=id=>document.getElementById(id)
 let units,fx,hp,gold,lineup,step,rate,mode,acc,last,since,frames,kills,wave
 let selling=false,noticeUntil=0
@@ -53,6 +53,7 @@ units.push({s,i,x:s?960-x:x,y:65+(k*7+4)%11*23,h:types[i][2],cd:0,hit:0})}}
 }
 function hurt(a,d){if(a.h<=0)return;a.h-=d;a.hit=4
 if(a.h<=0){kills[1-a.s]++;fx.push([a.x,a.y,0,0,10,10])}}
+const dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2
 function tick(){
 if(mode!='run')return
 step++
@@ -61,6 +62,7 @@ if(step%30===0)for(let s=0;s<2;s++){let b=units.find(a=>a.s!==s&&Math.abs(a.x-(s
 if(step%450===0){
 let i=[2,1,0,3,4,0,1,2,3,0][(wave-1)%10]
 if(rand()<.35)i=[1,3,0,2,3][lineup[0][Math.floor(rand()*lineup[0].length)]]
+if(lineup[0].filter(t=>t===0).length>=lineup[0].length*.65&&rand()<.75)i=1
 buy(1,i);waveStart()}
 fx=fx.filter(p=>--p[4]>0)
 for(let a of units){
@@ -76,10 +78,14 @@ if(d>q[4]){a.x+=dx/d*q[5]*dt;a.y+=dy/d*q[5]*dt}
 else if(a.cd<=0){
 a.cd=[21,28,24,26,36][a.i];fx.push([a.x,a.y,dx,dy,6,6,a.i])
 if(b){
-let impact=a.i===3&&!a.charged&&b.i!==2?12:0
+let impact=a.i===3&&!a.charged&&b.i!==2?16:0
 a.charged=true
-hurt(b,q[3]*(q[6]===b.i?1.8:1)+impact)
-if(a.i===4)for(let u of units)if(u!==b&&u.s===enemy&&(u.x-b.x)**2+(u.y-b.y)**2<32**2)hurt(u,9)}
+hurt(b,q[3]*(q[6]===b.i?(a.i===4?1.6:a.i===1?2.1:1.8):1)+impact)
+if(a.i===4){
+ const nearby=units.filter(u=>u!==b&&u.h>0&&u.s===enemy&&dist2(u,b)<32**2)
+ nearby.sort((x,y)=>dist2(x,b)-dist2(y,b))
+ for(const u of nearby.slice(0,3))hurt(u,6)
+}}
 else hp[enemy]=Math.max(0,hp[enemy]-q[3])}}
 units=units.filter(a=>a.h>0)
 if(!hp[0]||!hp[1]||step>=9000){mode='end';panel(hp[0]===hp[1]?'무승부':hp[0]>hp[1]?'승리!':'패배',time()+' · 적 처치 '+kills[0]+' · 아군 손실 '+kills[1]+'<br>남은 본성 체력　'+hp.join(' / '),'한 판 더',start)}
@@ -110,7 +116,7 @@ $('trade').className=selling?'on':''
 $('trade').textContent=selling?'판매 취소':'판매'
 $('trade').disabled=mode!=='run'||lineup[0].length<=1
 $('deck').className=selling?'sell':''
-$('tip').textContent=selling?'팔 병종 선택 · 1칸 60% 환급 · 출격 병력 유지':lineup[0].length===12?'편성 완료 · 판매 후 새 병종 구매':'검사 → 창병 → 기병 → 궁수 → 검사　|　마법사 광역'
+$('tip').textContent=selling?'팔 병종 선택 · 1칸 60% 환급 · 출격 병력 유지':lineup[0].length===12?'편성 완료 · 판매 후 새 병종 구매':'검사 → 창병 → 기병 → 궁수 → 검사　|　마법사 주변 3명'
 cards.forEach((b,i)=>{
  const count=lineup[0].filter(j=>j===i).length
  const label=types[i][0]+' ×'+count+'<br><b>'+(selling?'+'+refund(i):types[i][1])+' G</b>'
