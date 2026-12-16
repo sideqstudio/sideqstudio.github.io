@@ -19,14 +19,18 @@ details{border-top:1px solid #ccc;padding:20px 0}summary{cursor:pointer;font-wei
 <section id="games"><div class="wrap"><small><b>01　 /　 GAMES</b></small><h2>개발 중인 게임</h2><div class="banner"><div><small><b>PROTOTYPE　 /　 2D 전략 디펜스</b></small><h2>GAME 001</h2>본진을 키우고, 전선을 밀어붙이세요.<br><a class="cta" href="./test/001/">▶ 테스트 플레이</a> <button class="outline" onclick="document.querySelector('dialog').showModal()">게임 소개　↗</button></div><span>개발 콘셉트 이미지</span></div></div></section>
 <section id="news"><div class="wrap"><small>02　 /　 NEWS</small><h2>스튜디오 소식</h2>
 <div class="filters"><button class="active" aria-pressed="true">전체</button><button>공지사항</button><button>패치노트</button><button>개발 일지</button></div>
-<details><summary><span>공지사항</span>GAME 001 공개 테스트</summary><p>게임 메뉴에서 테스트 플레이를 눌러 주세요. 설치나 회원가입 없이 바로 시작할 수 있어요.</p></details><details><summary><span>패치노트</span>홈페이지 v0.2.3 · 서류 가방을 든 팔 동작<time>2026.12.16</time></summary><p>위팔과 아래팔 길이를 고정하고 손이 움직인 뒤 가방이 살짝 늦게 흔들리도록 조정했어요.</p></details><details><summary><span>패치노트</span>홈페이지 v0.2.2 · 꿀딴지 전신 달리기<time>2026.12.16</time></summary><p>양쪽 다리 색을 통일하고 팔과 다리의 움직임에 맞춰 서류 가방과 넥타이가 흔들리도록 수정했어요.</p></details><details><summary><span>패치노트</span>홈페이지 v0.2.1 · 꿀딴지 달리기 수정<time>2026.12.16</time></summary><p>발이 땅에 닿는 구간과 무릎을 접는 자세를 조정하고 몸의 높이를 발걸음에 맞췄어요.</p></details><details><summary><span>개발 일지</span>본진 하나에서 병력을 생산하는 이유<time>2026.12.16</time></summary><p>여러 생산 건물을 관리하다 보면 정작 전투를 볼 시간이 줄어들어요. GAME 001에서는 생산을 본진에 모으고, 어느 순간에 본진을 강화할지 고민하는 재미를 살려보려 합니다.</p></details>
+<details><summary><span>공지사항</span>GAME 001 공개 테스트</summary><p>게임 메뉴에서 테스트 플레이를 눌러 주세요. 설치나 회원가입 없이 바로 시작할 수 있어요.</p></details><details><summary><span>개발 일지</span>본진 하나에서 병력을 생산하는 이유<time>2026.12.16</time></summary><p>여러 생산 건물을 관리하다 보면 정작 전투를 볼 시간이 줄어들어요. GAME 001에서는 생산을 본진에 모으고, 어느 순간에 본진을 강화할지 고민하는 재미를 살려보려 합니다.</p></details>
 
 <details><summary><span>공지사항</span>SIDE:Q STUDIO의 첫 출근<time>2026.12.14</time></summary><p>2026년 12월 14일, 퇴근 후의 작은 도전으로 사이드큐 스튜디오를 시작했습니다. 첫 게임을 만드는 과정을 이곳에 기록할게요.</p></details></div></section>
 <section id="studio"><div class="wrap row"><div><small><b>03　 /　 STUDIO</b></small><h2>“한 판만 더 할까?”</h2><h3><b>우리가 가장 듣고 싶은 말입니다.</b></h3><p>직장인의 퇴근 후 취미로 시작한 SIDE:Q STUDIO. 친구에게 부담 없이 한 판을 권할 수 있는 게임을 만듭니다.</p><p>사원번호 0001의 주인공은 게임개발팀 꿀딴지 과장입니다. 노란 넥타이를 맨 벌꿀오소리의 좌우명은 “일단 해보고 생각하자.”</p><strong>오늘의 사이드 퀘스트가 내일의 메인 퀘스트로.</strong><br><button class="outline" onclick="intro()">▶ 공식 인트로 보기　 0:04</button></div><div class="mascot" role="img" aria-label="게임패드를 든 꿀딴지 과장"></div></div></section></main>
-<footer><div class="wrap row">© 2026 SIDE:Q STUDIO　·　v0.2.4<a href="#home">맨 위로 ↑</a></div></footer>
+<footer><div class="wrap row">© 2026 SIDE:Q STUDIO　·　v0.2.5<a href="#home">맨 위로 ↑</a></div></footer>
 <dialog aria-label="게임 소개"><small>GAME 001</small><h3>본진을 키울까, 병력을 늘릴까?</h3><p>한 곳에서 병력을 생산하고 본진을 강화하며 상대의 성을 공략하는 가로형 2D 전략 디펜스를 개발하고 있어요.</p><p>성채 전투 v0.0.3 · 공개 테스트 중입니다. 모바일에서는 가로로 돌려 주세요.</p><a class="cta" href="./test/001/">▶ 테스트 플레이</a> <form method="dialog"><button class="cta">닫기</button></form></dialog>
 <script>
 const all=s=>document.querySelectorAll(s)
+// 패치노트는 게임 업데이트만 등록하고 글이 없으면 탭을 숨긴다.
+all('.filters button').forEach(b=>{
+ if(b.textContent==='패치노트')b.hidden=![...all('#news summary span')].some(tag=>tag.textContent===b.textContent)
+})
 all('.filters button').forEach((button,i)=>button.onclick=()=>{
  all('.filters button').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',b===button)})
  all('details').forEach(d=>d.hidden=i>0&&d.querySelector('span').textContent!==button.textContent)
