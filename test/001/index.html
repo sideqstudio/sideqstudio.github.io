@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.5b</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.5c</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -10,7 +10,7 @@ footer{font-size:1em}#veil{position:absolute;inset:0;background:#07121dbb;displa
 </style>
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button></header>
 <main><canvas id=field width=960 height=360></canvas><span id=scout></span><span id=notice></span><div id=veil><strong id=title></strong><div id=info></div><button id=go class=on></button></div></main>
-<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small>v0.0.5b</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
+<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small>v0.0.5c</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
 <script>
 const g=field.getContext('2d'), colors=['#205aea','#d43c41'],levels=[10,30,50,100,150,250],dt=1/30;
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -100,31 +100,45 @@ if(lineup[0].filter(t=>t===0).length>=lineup[0].length*.65&&rand()<.75)i=1
 buy(1,i);waveStart()}
 fx=fx.filter(p=>--p[4]>0)
 rebuild()
+const backs=[[],[]]
+for(const u of units)if(u.i===1||u.i===4)backs[u.s].push(u)
 for(let a of units){
 if(a.h<=0)continue
 a.hit--;a.cd--;a.swing--
 let q=types[a.i],enemy=1-a.s,dx=(enemy?885:75)-a.x,dy=Math.min(238,Math.max(132,a.y))-a.y
 let d=dx*dx+dy*dy,b=null,best=Math.min(d,155**2)
-// Ride the wing until contact. A nearby screen can intercept the charge.
-const raid=a.i===3&&!a.charged&&Math.abs(dx)>125
-let rearTarget=null,rearDist=165**2
-around(a,170,u=>{
- if(u.s===enemy){let r=dist2(a,u)
- if(raid&&(u.i===1||u.i===4)&&r<rearDist){rearDist=r;rearTarget=u}
+// Choose a new flank route from the living back line on every wave.
+const scout=a.i===3&&!a.charged, dir=1-2*a.s
+around(a,160,u=>{
+ if(u.s===enemy){const r=dist2(a,u)
  if(r<best){best=r;b=u}}
 })
-if(raid&&best>26**2){
- if(rearTarget){b=rearTarget;best=rearDist}
- else if((480-a.x)*(1-2*a.s)>-25&&best>36**2)b=null
+let wingRun=false
+if(scout){
+ const wing=a.side<0?47:313
+ let target=null,score=Infinity
+ for(const u of backs[enemy]){
+  if(u.h<=0||(u.x-a.x)*dir < -48)continue
+  const cost=Math.abs(u.x-a.x)+Math.abs(u.y-wing)*.7
+  if(cost<score){score=cost;target=u}
+ }
+ if(target){
+  const lead=(target.x-a.x)*dir
+  if(!b||best>23**2||b.i===1||b.i===4){
+   if(lead>42&&Math.abs(target.y-wing)>32){
+    b=null;wingRun=true;dx=dir*Math.min(70,lead);dy=wing-a.y;d=dx*dx+dy*dy
+   }else if(!b||best>23**2){b=target;best=dist2(a,target)}
+  }
+ }
 }
 if(b){dx=b.x-a.x;dy=b.y-a.y;d=best}
 d=Math.sqrt(d)
 if(d>q[4]){
- let speed=q[5]*dt;if(a.i===3&&step-a.spawn<38)speed*=.25
+ let speed=q[5]*dt*(scout&&b&&(b.i===1||b.i===4)?1.4:1);if(a.i===3&&step-a.spawn<38)speed*=.25
  let vx=dx/d,vy=dy/d
- if(!b&&Math.abs(dx)>165){vx=1-2*a.s;vy=0}
+ if(!wingRun&&!b&&Math.abs(dx)>165){vx=1-2*a.s;vy=0}
  // Slide around a blocked ally instead of pushing straight through.
- if(q[4]<60&&a.px*vx+a.py*vy<-.65){
+ if(!wingRun&&q[4]<60&&a.px*vx+a.py*vy<-.65){
  let sign=a.y<80?1:a.y>280?-1:a.side
  vy=vy*.35+.85*sign;vx*=.55
  }
