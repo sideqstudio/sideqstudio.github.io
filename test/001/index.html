@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.5d</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.5f</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -10,7 +10,7 @@ footer{font-size:1em}#veil{position:absolute;inset:0;background:#07121dbb;displa
 </style>
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button></header>
 <main><canvas id=field width=960 height=360></canvas><span id=scout></span><span id=notice></span><div id=veil><strong id=title></strong><div id=info></div><button id=go class=on></button></div></main>
-<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small>v0.0.5d</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
+<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small>v0.0.5f</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
 <script>
 const g=field.getContext('2d'), colors=['#205aea','#d43c41'],levels=[10,30,50,100,150,250],dt=1/30;
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -74,6 +74,7 @@ function spaceRanks(){
  let px=0,py=0
  around(a,22,u=>{
  let dx=a.x-u.x,dy=a.y-u.y,d=dx*dx+dy*dy
+ if(a.i===3&&!a.charged&&u.i===2&&u.s!==a.s&&u.pin&&u.pin!==a) return
  let gap=a.s===u.s?18:16
  if(d>=gap*gap)return
  if(!d){dy=a.side;dx=a.dir;d=2}
@@ -102,6 +103,8 @@ if(lineup[0].filter(t=>t===0).length>=lineup[0].length*.65&&rand()<.75)i=1
 buy(1,i);waveStart()}
 fx=fx.filter(p=>--p[4]>0)
 rebuild()
+// One spear can pin only one rider until separation or death.
+for(const p of units)if(p.pin&&(p.pin.h<=0||dist2(p,p.pin)>48**2))p.pin=null
 const backs=[[],[]]
 for(const u of units)if(u.i===1||u.i===4)backs[u.s].push(u)
 for(let a of units){
@@ -112,15 +115,17 @@ let d=dx*dx+dy*dy,b=null,best=Math.min(d,155**2)
 // Choose a new flank route from the living back line on every wave.
 const dir=1-2*a.s
 // Spear reach cancels the charge even if a different target is closer.
-let guard=null,guardD=Infinity
+let opening=false,guard=null,guardD=Infinity
 around(a,160,u=>{
- if(u.s===enemy){const r=dist2(a,u)
+ if(u.s===enemy&&u.h>0){const r=dist2(a,u)
+ if(a.i===3&&!a.charged&&backs[enemy].length&&u.i===2&&u.pin&&u.pin!==a){if(r<60**2)opening=true;return}
+ if(a.i===2&&a.pin&&u.i===3&&u!==a.pin&&dist2(a,a.pin)<=32**2)return
  if(((a.i===3&&!a.charged&&u.i===2)||(a.i===2&&u.i===3))&&r<=types[2][4]**2&&r<guardD){guard=u;guardD=r}
  if(r<best){best=r;b=u}}
 })
 if(guard){
- if(a.i===3)a.blocker=guard
- else {b=guard;best=guardD;if(!b.charged)b.blocker=a}
+ if(a.i===3){a.blocker=guard;guard.pin=a}
+ else {b=guard;best=guardD;if(!a.pin)a.pin=b;if(!b.charged&&a.pin===b)b.blocker=a}
 }
 if(a.blocker&&(a.blocker.h<=0||dist2(a,a.blocker)>48**2||a.charged))a.blocker=null
 if(a.blocker){b=a.blocker;best=dist2(a,b)}
@@ -147,7 +152,7 @@ if(scout){
  if(target){
   const lead=(target.x-a.x)*dir
   if(!b||best>23**2||b.i===1||b.i===4){
-   if(lead>42&&Math.abs(target.y-wing)>32){
+   if(!opening&&lead>42&&Math.abs(target.y-wing)>32){
     b=null;wingRun=true;dx=dir*Math.min(70,lead);dy=wing-a.y;d=dx*dx+dy*dy
    }else if(!b||best>23**2){b=target;best=dist2(a,target)}
   }
@@ -175,7 +180,7 @@ hurt(b,q[3]*(q[6]===b.i?(a.i===4?1.6:a.i===1?2.1:1.8):1)+impact)
 if(a.i===4){
  const nearby=units.filter(u=>u!==b&&u.h>0&&u.s===enemy&&dist2(u,b)<32**2)
  nearby.sort((x,y)=>dist2(x,b)-dist2(y,b))
- for(const u of nearby.slice(0,3))hurt(u,6)
+ for(const u of nearby.slice(0,3))hurt(u,12)
 }}
 else hp[enemy]=Math.max(0,hp[enemy]-q[3])}}
 units=units.filter(a=>a.h>0)
