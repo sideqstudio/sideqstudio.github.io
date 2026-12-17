@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.8e</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.8f</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -72,7 +72,7 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=ult disabled>⚡ 전멸 1</button><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button><button id=screenBtn aria-pressed=false>⛶ 전체화면</button></header>
 <div hidden id=screenHelp role=alert>전체화면을 열 수 없어요. 앱 메뉴에서 ‘다른 브라우저로 열기’를 선택하거나 주소를 복사해 Chrome에서 열어 주세요.<button id=dismissHelp>닫기</button></div>
 <main><canvas id=field width=960 height=360></canvas><button id=myCastle aria-label="아군 본성 강화"></button><button id=inspect aria-label="적 본성 강화 비교"><span>강화 보기</span></button><span id=scout></span><span id=alertUlt role=status></span><span id=notice></span><div id=veil><strong id=title></strong><div id=rules hidden role=group aria-label="승리 조건"><button id=timed>C · 시간제 판정</button><button id=unlimited>D · 본성 파괴</button></div><div id=info></div><div id=actions><button id=openBook>진화 도감</button><button id=readMe>게임 방법</button><button id=review hidden>강화 비교</button><button id=go class=on></button></div></div></main>
-<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.8e</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><div id=shop><small id=foe></small><b id=rank></b><div id=paths></div><section><button id=guideBtn>최종 효과 보기</button><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></div><div id=guide hidden><small id=remaining></small><b>3단계 누적 효과</b><table id=finals></table><button id=guideBack class=on>강화 창으로 돌아가기</button></div></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><div id=labShop><button id=how>연성 안내</button><button id=labBook>진화 도감</button><strong>병종 연성　</strong><span id=stock></span><small id=drop></small><section id=recipes></section><small>강화할 병종 선택 · 병종당 2회 · 판매해도 이번 전투 동안 유지</small><section id=subjects></section><footer><span id=preview></span><button id=leave>돌아가기</button><button id=mix class=on>연성 150G</button></footer></div>
+<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.8f</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><div id=shop><small id=foe></small><b id=rank></b><div id=paths></div><section><button id=guideBtn>최종 효과 보기</button><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></div><div id=guide hidden><small id=remaining></small><b>3단계 누적 효과</b><table id=finals></table><button id=guideBack class=on>강화 창으로 돌아가기</button></div></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><div id=labShop><button id=how>연성 안내</button><button id=labBook>진화 도감</button><strong>병종 연성　</strong><span id=stock></span><small id=drop></small><section id=recipes></section><small>강화할 병종 선택 · 병종당 2회 · 판매해도 이번 전투 동안 유지</small><section id=subjects></section><footer><span id=preview></span><button id=leave>돌아가기</button><button id=mix class=on>연성 150G</button></footer></div>
 <div id=labHelp hidden><strong>병종 연성 안내</strong>
 <div>3·6·9차처럼 3차례 출격마다 양쪽에 같은 무작위 재료 2개가 쌓여요.<br>재료 조합과 편성 중인 병종을 고른 뒤 <b>150G</b>를 쓰면 다음 출격부터 적용돼요.</div>
 <section id=howRecipes></section>
@@ -352,7 +352,10 @@ function spaceRanks(){
  a.y=Math.min(316,Math.max(44,a.y+Math.min(5,Math.max(-5,a.py))))
  }
 }
-function hurt(a,d,wipe=false){if(!wipe&&tech[a.s][1]===3)d*=.9;if(a.h<=0)return;a.h-=d;a.hit=4
+let collecting=false
+function hurt(a,d,wipe=false){
+if(collecting&&!wipe){a.pending=(a.pending||0)+d;return}
+if(!wipe&&tech[a.s][1]===3)d*=.9;if(a.h<=0)return;a.h-=d;a.hit=4
 if(a.h<=0){kills[1-a.s]++;fx.push([a.x,a.y,0,0,10,10])}}
 const dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2
 // One cast per side. No changes to production, castle health or economy.
@@ -457,6 +460,8 @@ const raids=[[false,false],[false,false]]
 for(const u of units)if(u.i===3&&!u.charged&&!u.blocker&&u.h>0)raids[1-u.s][+(u.side>0)]=true
 const backs=[[],[]]
 for(const u of units)if(u.i===1||u.i===4)backs[u.s].push(u)
+// Resolve both sides against one snapshot, then commit moves and damage together.
+collecting=true
 for(let a of units){
 if(a.h<=0)continue
 a.hit--;a.cd-=tech[a.s][0]===3?1.15:1;a.swing--
@@ -538,7 +543,7 @@ if(holdingWing||d>q[4]){
  let sign=a.y<80?1:a.y>280?-1:a.side
  vy=vy*.35+.85*sign;vx*=.55
  }
- a.x+=vx*speed;a.y+=vy*speed
+ a.moveX=vx*speed;a.moveY=vy*speed
 }else if(a.cd<=0){
 a.swing=6;a.dir=dx>=0?1:-1
 a.cd=(tech[a.s][0]===3&&a.cd> -1.15?a.cd:0)+[21,28,24,26,36][a.i];fx.push([a.x,a.y,dx,dy,6,6,a.i])
@@ -552,6 +557,11 @@ if(a.i===4){
  for(const u of nearby.slice(0,3))hurt(u,12*(power(a.s)+a.craft))
 }}
 else hp[enemy]=Math.max(0,hp[enemy]-Math.round(q[3]*(power(a.s)+a.craft))*(step>REG?2:1))}}
+collecting=false
+for(const a of units){
+ if(a.moveX||a.moveY){a.x+=a.moveX;a.y+=a.moveY;a.moveX=a.moveY=0}
+ if(a.pending){hurt(a,a.pending);a.pending=0}
+}
 units=units.filter(a=>a.h>0)
 spaceRanks()
 const gap=Math.abs(hp[0]-hp[1]),destroyed=!hp[0]||!hp[1]
