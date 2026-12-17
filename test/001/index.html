@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.8</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.8a</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -41,11 +41,20 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 #lab article{width:min(94vw,780px);background:#162338;border:1px solid #a484df;border-radius:12px;padding:3vh 2vw;font-size:clamp(12px,min(2vw,4vh),18px)}
 #lab section{display:flex;gap:6px;margin:2vh 0}#lab button{min-height:34px}#lab button.on{background:#dac1ff;color:#21143e}
 #lab small{display:block}#lab strong{color:#dbc2ff}#lab footer{padding:0;gap:8px}#lab footer span{flex:2}
+#myCastle{position:absolute;left:0;top:16%;width:10%;height:55%;border:none;background:transparent;cursor:pointer}
+#guideBtn{color:#ffe193;border-color:#ac8952;flex:1.4!important}
+#forge #guide[hidden],#forge #shop[hidden]{display:none}
+#guide table{border-collapse:collapse;width:100%;margin:1.5vh 0;font-size:.94em}
+#guide td{border-bottom:1px solid #395265;padding:1.4vh .45vw;line-height:1.35}
+#guide td:first-child,#guide td:last-child{white-space:nowrap}
+#guide td:last-child{text-align:right;color:#ffdc82}
+#guide small{float:right}
+#guideBack{width:100%}
 </style>
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=ult disabled>⚡ 전멸 1</button><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button><button id=screenBtn aria-pressed=false>⛶ 전체화면</button></header>
 <div hidden id=screenHelp role=alert>전체화면을 열 수 없어요. 앱 메뉴에서 ‘다른 브라우저로 열기’를 선택하거나 주소를 복사해 Chrome에서 열어 주세요.<button id=dismissHelp>닫기</button></div>
-<main><canvas id=field width=960 height=360></canvas><button id=inspect aria-label="적 본성 강화 비교"><span>강화 보기</span></button><span id=scout></span><span id=alertUlt role=status></span><span id=notice></span><div id=veil><strong id=title></strong><div id=rules hidden role=group aria-label="승리 조건"><button id=timed>C · 시간제 판정</button><button id=unlimited>D · 본성 파괴</button></div><div id=info></div><div id=actions><button id=review hidden>강화 비교</button><button id=go class=on></button></div></div></main>
-<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.8</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><small id=foe></small><b id=rank></b><div id=paths></div><section><small>전투 정지 중 · 강화 취소 불가</small><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><strong>병종 연성　</strong><span id=stock></span><small id=drop></small><section id=recipes></section><small>강화할 병종 선택 · 병종당 2회 · 판매해도 이번 전투 동안 유지</small><section id=subjects></section><footer><span id=preview></span><button id=leave>돌아가기</button><button id=mix class=on>연성 150G</button></footer></article></div><aside>↻　가로 화면으로 돌려 주세요</aside>
+<main><canvas id=field width=960 height=360></canvas><button id=myCastle aria-label="아군 본성 강화"></button><button id=inspect aria-label="적 본성 강화 비교"><span>강화 보기</span></button><span id=scout></span><span id=alertUlt role=status></span><span id=notice></span><div id=veil><strong id=title></strong><div id=rules hidden role=group aria-label="승리 조건"><button id=timed>C · 시간제 판정</button><button id=unlimited>D · 본성 파괴</button></div><div id=info></div><div id=actions><button id=review hidden>강화 비교</button><button id=go class=on></button></div></div></main>
+<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.8a</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><div id=shop><small id=foe></small><b id=rank></b><div id=paths></div><section><button id=guideBtn>최종 효과 보기</button><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></div><div id=guide hidden><small id=remaining></small><b>3단계 누적 효과</b><table id=finals></table><button id=guideBack class=on>강화 창으로 돌아가기</button></div></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><strong>병종 연성　</strong><span id=stock></span><small id=drop></small><section id=recipes></section><small>강화할 병종 선택 · 병종당 2회 · 판매해도 이번 전투 동안 유지</small><section id=subjects></section><footer><span id=preview></span><button id=leave>돌아가기</button><button id=mix class=on>연성 150G</button></footer></article></div><aside>↻　가로 화면으로 돌려 주세요</aside>
 <script>
 const g=field.getContext('2d'), colors=['#205aea','#d43c41'],levels=[10,30,50,100,150,250],dt=1/30;
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -110,9 +119,28 @@ const choices=branches.map((name,i)=>{
  let b=document.createElement('button');$('paths').appendChild(b)
  b.onclick=()=>{pick=i;menu()};return b
 })
+const finalStats=[
+ '병력 공격력 +10% · 공격 속도 +15%',
+ '출격 체력 +15% · 받는 피해 −10% (전멸 제외)',
+ '초당 +1G · 판매 환급 85%<br>보유 100G당 공격력·출격 체력 +1% (최대 10%)',
+ '전 병종 마력 폭발 25% · 필살기 +1회 (간격 30초)<br>폭발 시 주 대상 150% · 주변 최대 2명 각 기본 공격력의 25%',
+ '14슬롯 · 달성 후 3차례 출격마다 무작위 두 칸 추가 출격']
+$('myCastle').onclick=()=>$('fort').onclick()
+$('guideBtn').onclick=()=>{
+ const n=total(0),left=costs.length-n
+ $('remaining').textContent='남은 강화 '+left+'회 · 연속 강화 기준'
+ $('finals').innerHTML=branches.map((name,i)=>{
+ const level=tech[0][i],need=3-level
+ const status=!need?'달성':need>left?'횟수 부족':need+'회 · '+costs.slice(n,n+need).reduce((a,b)=>a+b,0)+'G'
+ return '<tr><td style="color:'+tints[i]+'">'+name+' '+level+'/3</td><td>'+finalStats[i]+'</td><td>'+status+'</td></tr>'
+ }).join('')
+ $('shop').hidden=true;$('guide').hidden=false
+}
+$('guideBack').onclick=()=>{$('shop').hidden=false;$('guide').hidden=true}
 function menu(){
+ $('guideBack').onclick()
  const n=total(0),cost=costs[n]
- $('rank').textContent='본성 강화 '+n+'/5 · '+gold[0]+'G'
+ $('rank').textContent='본성 '+n+'/5 · '+gold[0]+'G · 취소 불가'
  $('foe').textContent='적 본성　'+(branches.map((v,i)=>tech[1][i]?v+tech[1][i]:'').filter(Boolean).join(' · ')||'미강화')
  choices.forEach((b,i)=>{
  const l=tech[0][i];b.style.setProperty('--t',tints[i]);b.className=i===pick?'on':''
