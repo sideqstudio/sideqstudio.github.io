@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.8f</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.9</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -72,7 +72,7 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=ult disabled>⚡ 전멸 1</button><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button><button id=screenBtn aria-pressed=false>⛶ 전체화면</button></header>
 <div hidden id=screenHelp role=alert>전체화면을 열 수 없어요. 앱 메뉴에서 ‘다른 브라우저로 열기’를 선택하거나 주소를 복사해 Chrome에서 열어 주세요.<button id=dismissHelp>닫기</button></div>
 <main><canvas id=field width=960 height=360></canvas><button id=myCastle aria-label="아군 본성 강화"></button><button id=inspect aria-label="적 본성 강화 비교"><span>강화 보기</span></button><span id=scout></span><span id=alertUlt role=status></span><span id=notice></span><div id=veil><strong id=title></strong><div id=rules hidden role=group aria-label="승리 조건"><button id=timed>C · 시간제 판정</button><button id=unlimited>D · 본성 파괴</button></div><div id=info></div><div id=actions><button id=openBook>진화 도감</button><button id=readMe>게임 방법</button><button id=review hidden>강화 비교</button><button id=go class=on></button></div></div></main>
-<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.8f</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><div id=shop><small id=foe></small><b id=rank></b><div id=paths></div><section><button id=guideBtn>최종 효과 보기</button><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></div><div id=guide hidden><small id=remaining></small><b>3단계 누적 효과</b><table id=finals></table><button id=guideBack class=on>강화 창으로 돌아가기</button></div></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><div id=labShop><button id=how>연성 안내</button><button id=labBook>진화 도감</button><strong>병종 연성　</strong><span id=stock></span><small id=drop></small><section id=recipes></section><small>강화할 병종 선택 · 병종당 2회 · 판매해도 이번 전투 동안 유지</small><section id=subjects></section><footer><span id=preview></span><button id=leave>돌아가기</button><button id=mix class=on>연성 150G</button></footer></div>
+<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.9</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><div id=shop><small id=foe></small><b id=rank></b><div id=paths></div><section><button id=guideBtn>최종 효과 보기</button><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></div><div id=guide hidden><small id=remaining></small><b>3단계 누적 효과</b><table id=finals></table><button id=guideBack class=on>강화 창으로 돌아가기</button></div></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><div id=labShop><button id=how>연성 안내</button><button id=labBook>진화 도감</button><strong>병종 연성　</strong><span id=stock></span><small id=drop></small><section id=recipes></section><small>강화할 병종 선택 · 병종당 2회 · 판매해도 이번 전투 동안 유지</small><section id=subjects></section><footer><span id=preview></span><button id=leave>돌아가기</button><button id=mix class=on>연성 150G</button></footer></div>
 <div id=labHelp hidden><strong>병종 연성 안내</strong>
 <div>3·6·9차처럼 3차례 출격마다 양쪽에 같은 무작위 재료 2개가 쌓여요.<br>재료 조합과 편성 중인 병종을 고른 뒤 <b>150G</b>를 쓰면 다음 출격부터 적용돼요.</div>
 <section id=howRecipes></section>
@@ -575,28 +575,81 @@ if(destroyed||step>=END||(timed&&step===REG&&gap>=GAP)){
 if(step===REG){deploy();say(timed?'연장전 60초 · 본성 피해 2배 · 420점 차 미만 무승부':'무제한 결전 · 본성 피해 2배 · 본성 파괴까지 계속')}
 defendCastle()
 }
+const ink='#1c1b34',white='#fffbe7',brass='#ffdc52',silver='#e1f3ff',dark='#7784a1',wood='#ad5523',fur='#f5a456'
+const sprites=new Map()
+function sprite(i,s,e,r,pose){
+ const key=((i*2+s)*2+Number(r>0))*3+pose
+ if(sprites.has(key))return sprites.get(key)
+ const tile=document.createElement('canvas');tile.width=48;tile.height=36
+ const p=tile.getContext('2d'),team=s?'#ff353d':'#167aff',shade=s?'#c71e35':'#234eda',lite=s?'#ffab83':'#89eeff',cold=i===5,mage=i>=4,horse=i===3
+ const dot=(x,y,w,h,c)=>{p.fillStyle=c;p.fillRect(24+(r===1?x:-x-w),y+26,w,h)}
+ const rect=(x,y,w,h,c)=>{dot(x-1,y-1,w+2,h+2,ink);dot(x,y,w,h,c)}
+ const line=(x,y,X,Y,c,n=1)=>{let l=Math.max(1,Math.abs(X-x),Math.abs(Y-y));for(let j=0;j<=l;j++)dot(Math.round(x+(X-x)*j/l),Math.round(y+(Y-y)*j/l),n,n,c)}
+ const rod=(x,y,X,Y,c)=>{line(x-1,y-1,X-1,Y-1,ink,3);line(x,y,X,Y,c)}
+ const hit=pose===2,walk=pose===1?1:0
+ if(horse){
+ for(const x of [-7,-4,4,7])rod(x,0,x+((x%2)?1:-1)*(1+walk*2),5,wood)
+ rod(-8,-3,-13,1,ink);rect(-9,-4,18,6,fur);rect(6,-9,5,8,wood);rect(8,-9,6,4,fur);dot(9,-11,2,2,ink);dot(11,-8,1,1,white);dot(12,-6,2,2,brass);rect(-6,-4,10,6,team);dot(-6,1,10,1,brass)
+ }else for(const x of [-3,1])rect(x+(x<0?-walk:walk),2,3,3,wood)
+ const h=horse?-5:0,top=h-(e?9:10),w=e?4:6
+ if(e){for(let j=0;j<10;j++)dot(-5-Math.floor(j*.52),h-6+j,6,1,j===9?brass:j<6?team:shade)}
+ rect(-4,h-6,9,horse?5:9,team);dot(-4,h-5,2,6,lite);dot(-4,h,9,1,brass)
+ if(mage){
+ for(let j=0;j<8;j++){let k=3+Math.floor(j/2);dot(-k-1,j-3,2*k+2,1,ink);dot(-k,j-3,2*k,1,cold?'#bcfaff':'#9943dc');dot(-2,j-3,4,1,team)}
+ dot(-6,4,12,1,cold?white:brass)
+ }
+ rect(-w,top-3,w*2,7,'#ffce95');dot(2,top,1,2,ink)
+ if(mage){
+ const cap=cold?'#38ceff':'#a34eec'
+ if(cold){for(const k of [-4,0,4]){rod(k,top-2,k*2,top-(k?7:10),'#78f4ff');dot(k*2,top-(k?7:10),2,2,white)}rect(-w,top-3,w*2,3,cap);dot(-w,top,3,5,white)}
+ else{for(let j=0;j<8;j++){dot(-7,top-9+j,j*2+2,1,ink);dot(-6,top-9+j,j*2,1,cap)}rect(-w-2,top-2,w*2+4,2,cap);dot(-w,top-3,w*2,1,brass)}
+ let x=hit?11:8;rod(6,3,x,-10,wood);rect(x-2,-13,5,5,cold?'#31ccff':'#ff8afa');dot(x-1,-13,2,2,white);dot(x,-16,1,3,white);dot(x-3,-11,7,1,white)
+ if(cold){line(x-4,-11,x+4,-11,white);line(x,-15,x,-7,white)}
+ }else if(i===1){
+ rect(-w-1,top-4,w*2+1,4,'#31904b');dot(-w,top-4,w*2,2,'#b7f853');rect(-w-1,top,3,5,'#297341');rod(-w,top-4,-w-4,top,'#94d948')
+ const x=hit?11:9
+ rod(x-4,-13,x,-7,brass);rod(x,-7,x,0,brass);rod(x,0,x-4,5,brass);line(x-3,-12,x-3,4,white);rod(2,-4,x+3,-4,brass);dot(x+3,-5,2,3,white)
+ }else{
+ rect(-w,top-4,w*2,5,i===2?brass:silver);dot(-w,top-3,w*2,1,white);dot(-w,top,3,4,dark);dot(0,top,w,1,ink)
+ if(i!==2){rect(-4,top-7,5,2,team);dot(-6,top-6,3,3,lite)}
+ if(!i){
+ rect(-6,-5,8,8,team);dot(-6,-5,8,1,brass);dot(-3,-4,2,6,white);dot(-5,-2,6,1,white);dot(-5,3,6,1,brass);dot(-4,4,4,1,brass)
+ let x=hit?17:10,y=hit?-4:e?-19:-15;rod(5,-2,x,y,silver);line(6,-2,x+1,y,white);dot(4,-6,6,2,brass)
+ }else{
+ const y=horse?(hit?-12:-19):hit?-4:-13
+ rod(-5,horse?h-3:h+1,16,y,wood);rod(14,y+1,19,y-1,silver);dot(16,y-2,4,3,silver);dot(17,y-2,4,1,white)
+ if(horse){dot(9,-8,2,2,ink);dot(10,-8,1,1,white);dot(6,-10,2,6,ink);dot(8,-6,6,1,brass)}
+ if(e||horse)for(let j=0;j<5;j++)dot(10,y+3+j,5-j,1,team)
+ }
+ }
+ if(e&&!mage){if(i!==1){rod(-4,top-7,-10,top-5,team);dot(-9,top-7,4,1,lite);dot(0,top+2,4,2,dark)}else{dot(-7,top-3,3,6,'#314634');rod(-6,0,-9,-10,wood);dot(-10,-12,3,2,white)};dot(-4,h-5,4,3,silver);dot(-4,h-5,4,1,white);dot(-1,h-2,2,2,brass)}
+ if(!e){dot(-2,top+1,1,2,ink);dot(-4,h-3,7,2,team)}
+ sprites.set(key,tile);return tile
+}
+function paint(i,s,e,r,x,y,size,pose){
+ const z=size*(i===3?.84:1)
+ box(x-8*size,y+5*size,16*size,3*size,'#4a7532')
+ g.drawImage(sprite(i,s,e,r,pose),Math.round(x-24*z),Math.round(y-26*z),Math.round(48*z),Math.round(36*z))
+}
+function renderUnits(){
+ for(const a of units.slice().sort((a,b)=>a.y-b.y)){
+ const r=a.swing>0?a.dir:1-2*a.s,x=a.x+(a.swing>0?2*r:0),y=a.y
+ paint(a.i,a.s,1,r,x,y,1.2,a.swing>0?2:Math.floor((step+a.spawn)/6)%2)
+ if(a.hit>0)box(x-2,y-9,4,3,white)
+ if(a.i===3&&!a.charged&&!a.blocker)box(x-r*16,y+6,4,2,'#ffe5ab')
+ if(a.i===3&&a.blocker&&!a.charged)box(x-5,y-20,10,2,brass)
+ if(a.h<a.maxH)box(x-6,y-23,12*a.h/a.maxH,2,brass)
+ }
+}
 function draw(){
+g.imageSmoothingEnabled=false
 g.drawImage(bg,0,0)
 tech.forEach((row,s)=>row.forEach((l,i)=>{if(!l)return
  const x=(s?914:46)+(i-2)*14
  box(x-1,155,12,16+l*5,'#392c40');box(x,156,10,14+l*5,tints[i])
  for(let k=0;k<l;k++)box(x+2,160+5*k,6,2,'#392c40')
 }))
-for(let a of units){
-let s=a.s,r=a.swing>0?a.dir:1-2*s
-let x=a.x+r*(a.swing>0?2:0)-r*(a.hit>0?2:0),y=a.y+Math.sin(step*.32+a.x),c=a.hit>0?'#fff':colors[s]
-box(x-8,y+7,16,4,'#476934');box(x-6,y-9,12,18,'#21253d')
-if(a.i===3){
- if(a.blocker&&!a.charged){box(x-5,y-20,11,3,'#ffce47');box(x-3,y-17,7,2,'#943415')}
- else if(!a.charged){box(x-r*15,y+7,6,2,'#ffe5ab');box(x-r*20,y+9,3,2,'#d1b077')}
- if(a.swing>0){box(x+r*9-3,y-5,7,2,'#fff5bd');box(x+r*9,y-8,2,8,'#fff5bd')}
- box(x-10,y+3,20,7,'#874c30');box(x+r*10-3,y-3,6,10,'#bd7942')}
-box(x-5,y-3,10,6,'#ffd699');box(x-6,y-10,12,7,['#dce4ec','#286139','#adb5b8','#f6cb58','#763698'][a.i]);box(x-4,y-13,8,4,c);box(x+r*3,y-3,2,3,'#263046');box(x-5,y+2,10,6,c)
-if(a.i===2)box(x+(s?-21:0),y,21,2,'#674434')
-else box(x+r*7,y-6,3,13,a.i===1?'#744222':'#fff')
-if(!a.i)box(x+r*4-4,y,8,8,c)
-if(a.i===4)box(x+r*7-1,y-10,5,5,'#fd8bff')
-if(a.h<a.maxH)box(x-6,y-16,12*a.h/a.maxH,2,'#fff289')}
+renderUnits()
 for(let [x,y,dx,dy,l,m,i] of fx){
 let f=1-l/m;if(m===9){for(let k=0;k<12;k++){let t=k*Math.PI/6;box(x+Math.cos(t)*40*f,y+Math.sin(t)*40*f,5,5,k%2?'#aa37ff':'#ffcaff')}box(x-3,y-3,7,7,'#fff')}else if(m===10){g.globalAlpha=1-f;box(x-6,y+f*9,12,5,'#463951');for(let j=0;j<6;j++)box(x+Math.cos(j)*f*16,y+Math.sin(j)*f*15-8*f,4,4,j%2?'#fff':'#ffd560');g.globalAlpha=1}
 else if(i===1||i===4){box(x+dx*f-3,y+dy*f,8,3,i===4?'#ea8bff':'#fff9ad')}
