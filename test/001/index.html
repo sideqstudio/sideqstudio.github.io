@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.6g</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.7</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -26,11 +26,12 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 #rules button[aria-pressed=true]{background:#193e51;border:2px solid #ffcd24;color:#ffdd72}
 #veil #go{min-width:170px}
 @media(max-height:420px){#veil{gap:4px;line-height:1.28}#veil strong{font-size:1.2em}#veil button{min-height:34px}#rules button{padding:3px 9px}}
+#fort{flex:0 0 11%;color:#fc0;border-color:#fc0}#forge:not([hidden]){position:fixed;inset:0;background:#050e1be8;z-index:20;display:grid;place-items:center;overflow:auto}#forge article{width:min(94vw,850px);background:#142639;padding:2vh 2vw;border:1px solid #55708b;border-radius:12px;font-size:clamp(12px,min(2vw,4vh),18px)}#paths{display:grid;gap:1vh;margin:2vh 0}#paths button{text-align:left;padding:1vh 2vw;min-height:0;border-left:5px solid var(--t)}#paths button.on{background:#334f68;color:white;border-color:var(--t)}#paths strong{display:inline-block;width:8em;color:var(--t)}#forge section{display:flex;gap:10px;align-items:center}#forge section button{min-height:32px}#forge section small{flex:2}#foe{float:right}
 </style>
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=ult disabled>⚡ 전멸 1</button><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button><button id=screenBtn aria-pressed=false>⛶ 전체화면</button></header>
 <div hidden id=screenHelp role=alert>전체화면을 열 수 없어요. 앱 메뉴에서 ‘다른 브라우저로 열기’를 선택하거나 주소를 복사해 Chrome에서 열어 주세요.<button id=dismissHelp>닫기</button></div>
 <main><canvas id=field width=960 height=360></canvas><span id=scout></span><span id=alertUlt role=status></span><span id=notice></span><div id=veil><strong id=title></strong><div id=rules hidden role=group aria-label="승리 조건"><button id=timed>C · 시간제 판정</button><button id=unlimited>D · 본성 파괴</button></div><div id=info></div><button id=go class=on></button></div></main>
-<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.6g</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
+<nav id=deck><div id=cash></div><button id=fort></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.7</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><small id=foe></small><b id=rank></b><div id=paths></div><section><small>전투 정지 중 · 강화 취소 불가</small><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></article></div><aside>↻　가로 화면으로 돌려 주세요</aside>
 <script>
 const g=field.getContext('2d'), colors=['#205aea','#d43c41'],levels=[10,30,50,100,150,250],dt=1/30;
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -72,7 +73,51 @@ screenBtn.onclick=async()=>{
 for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,syncScreen)
 for(const evt of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(evt,screenFailed)
 let selling=false,noticeUntil=0
-const refund=i=>Math.floor(types[i][1]*.6)
+const costs=[150,200,250,300,400],branches=['군사','방어','경제','마법','생산'],tints=['#ff9780','#91cfff','#ffd651','#e0a2ff','#96e695']
+const perks=[
+ ['병력 공격력 +5%','병력 공격력 총 +10%','병력 공격 속도 +15%'],
+ ['신규 병력 체력 +5%','신규 병력 체력 총 +15%','병력 받는 피해 −10%'],
+ ['매초 +1G','판매 환급률 85%','보유 100G당 공격력·출격 체력 +1% (최대 10%)'],
+ ['15% 마력 폭발 · 주 대상 150% + 주변 2명 각 25%','마력 폭발 확률 25%','필살기 +1회 · 사용 간격 30초'],
+ ['생산 슬롯 13칸','생산 슬롯 14칸','강화 후 3차례 출격마다 무작위 두 칸 추가 출격']]
+let tech,extra,ready,pick
+const total=s=>tech[s].reduce((a,b)=>a+b,0), cap=s=>12+Math.min(2,tech[s][4])
+const wealth=s=>tech[s][2]===3?Math.min(10,Math.floor(gold[s]/100))/100:0
+const power=s=>1+Math.min(2,tech[s][0])*.05+wealth(s)
+const refund=i=>Math.floor(types[i][1]*(tech[0][2]>=2?85:60)/100)
+function upgrade(s,i){
+ const cost=costs[total(s)]
+ if(cost===undefined||gold[s]<cost||!(tech[s][i]<3))return false
+ gold[s]-=cost
+ if(++tech[s][i]===3&&i===3)charges[s]++
+ return true
+}
+const choices=branches.map((name,i)=>{
+ let b=document.createElement('button');$('paths').appendChild(b)
+ b.onclick=()=>{pick=i;menu()};return b
+})
+function menu(){
+ const n=total(0),cost=costs[n]
+ $('rank').textContent='본성 강화 '+n+'/5 · '+gold[0]+'G'
+ $('foe').textContent='적 본성　'+(branches.map((v,i)=>tech[1][i]?v+tech[1][i]:'').filter(Boolean).join(' · ')||'미강화')
+ choices.forEach((b,i)=>{
+ const l=tech[0][i];b.style.setProperty('--t',tints[i]);b.className=i===pick?'on':''
+ b.innerHTML='<strong>'+branches[i]+'　'+l+'/3</strong>'+(l===3||!cost?'최종 · '+(perks[i][l-1]||'미선택'):perks[i][l])
+ b.disabled=l===3||!cost
+ })
+ $('apply').disabled=pick<0||!cost||cost>gold[0]
+ $('apply').textContent=!cost?'강화 완료':(pick<0?'선택':branches[pick]+' 강화')+' '+cost+'G'
+}
+$('fort').onclick=()=>{if(mode!=='run')return;mode='forge';selling=false;pick=-1;$('forge').hidden=false;menu();hud()}
+$('back').onclick=()=>{$('forge').hidden=true;resume()}
+$('apply').onclick=()=>{if(mode==='forge'&&upgrade(0,pick)){say(branches[pick]+' '+tech[0][pick]+'단계 강화');$('back').onclick();draw()}}
+function strike(a,b,d){
+ const l=tech[a.s][3],burst=l&&rand()<(l===1?.15:.25)
+ hurt(b,d*(burst?1.5:1))
+ if(!burst)return
+ fx.push([b.x,b.y,0,0,9,9,0])
+ for(const u of units.filter(u=>u!==b&&u.s===b.s&&u.h>0&&dist2(u,b)<=1600).sort((u,v)=>dist2(u,b)-dist2(v,b)).slice(0,2))hurt(u,types[a.i][3]*power(a.s)*.25)
+}
 function say(msg){$('notice').textContent=msg;noticeUntil=performance.now()+2200}
 function sell(i){
  if(mode!=='run'||!selling||lineup[0].length<=1)return
@@ -81,9 +126,9 @@ function sell(i){
  lineup[0].splice(k,1);gold[0]+=refund(i);selling=false
  say(types[i][0]+' 1칸 판매 +'+refund(i)+'G · 구매 가능');hud()
 }
-$('trade').onclick=()=>{if(mode!=='run')return;selling=!selling;if(selling)say('팔 병종 선택 · 1칸 60% 환급 · 출격 병력 유지');else $('notice').textContent='';hud()}
+$('trade').onclick=()=>{if(mode!=='run')return;selling=!selling;if(selling)say('팔 병종 선택 · 1칸 '+(tech[0][2]>=2?85:60)+'% 환급 · 출격 병력 유지');else $('notice').textContent='';hud()}
 const cards=types.map((q,i)=>{let b=document.createElement('button');$('deck').appendChild(b);b.onclick=()=>selling?sell(i):buy(0,i);return b})
-function buy(s,i){if(mode!='run'||gold[s]<types[i][1]||lineup[s].length>=12)return;gold[s]-=types[i][1];lineup[s].push(i);if(!s){if(lineup[0].length===12)say('편성 완료 · 판매 후 새 병종 구매');hud()}}
+function buy(s,i){if(mode!='run'||gold[s]<types[i][1]||lineup[s].length>=cap(s))return;gold[s]-=types[i][1];lineup[s].push(i);if(!s){if(lineup[0].length===cap(0))say('편성 완료 · 판매 후 새 병종 구매');hud()}}
 const REG=9000, GAP=420
 let timed=false, END=Infinity
 function selectRule(isTimed){
@@ -92,7 +137,7 @@ function selectRule(isTimed){
  $('timed').setAttribute('aria-pressed',String(timed))
  $('unlimited').setAttribute('aria-pressed',String(!timed))
  $('info').innerHTML=(timed?'5분에 체력 차이 420 미만이면 1분 연장 · 6분에도 420 미만이면 무승부':'시간제한 없이 상대 본성을 파괴하면 승리 · 체력 판정 없음')+
- '<br>5분 이후 본성 피해 2배 · 8초마다 출격 · 초당 6G<br>⚡ 각 진영 적 전멸 1회 · 판매 시 60% 환급'
+ '<br>5분 이후 본성 피해 2배 · 8초마다 출격 · 초당 6G<br>⚡ 기본 전멸 1회 · 기본 환급 60% · 본성 강화 5회'
  $('go').textContent=timed?'C · 전투 시작':'D · 전투 시작'
  hud()
 }
@@ -118,12 +163,18 @@ for(let s=0;s<2;s++){
 let count=[0,0,0],pikes=0
 const guards=Math.min(2,lineup[s].filter(i=>i===2).length)
 const escort=lineup[s].some(i=>i===1||i===4)
-for(let i of lineup[s])for(let j=0;j<types[i][7];j++){
+let roster=lineup[s].slice()
+if(tech[s][4]===3&&++extra[s]%3===0){
+ const pool=roster.slice()
+ for(let n=0;n<2&&pool.length;n++)roster.push(pool.splice(Math.floor(rand()*pool.length),1)[0])
+ if(!s)say('생산 지원 · 추가 출격')
+}
+for(let i of roster)for(let j=0;j<types[i][7];j++){
 let rear=i===3?2:+(i===1||i===4),k=count[rear]++,rank=Math.floor(k/11)
 const flank=i===3,protect=i===2&&escort&&pikes++<guards
 let x=protect?128:flank?137-Math.floor(k/4)*19:(rear?112:172)-rank*20
-units.push({s,i,x:s?960-x:x,y:protect?((guards===1?wave%2:pikes===1)?60:300):flank?180+(k%2?1:-1)*(133-(Math.floor(k/2)%2)*19):180+([0,-1,1,-2,2,-3,3,-4,4,-5,5][k%11])*23,
- escort:protect,spawn:step,h:types[i][2],cd:0,hit:0,swing:0,dir:1-2*s,side:k%2?1:-1})}}
+const maxH=types[i][2]*(1+[0,.05,.15,.15][tech[s][1]]+wealth(s));units.push({maxH,s,i,x:s?960-x:x,y:protect?((guards===1?wave%2:pikes===1)?60:300):flank?180+(k%2?1:-1)*(133-(Math.floor(k/2)%2)*19):180+([0,-1,1,-2,2,-3,3,-4,4,-5,5][k%11])*23,
+ escort:protect,spawn:step,h:maxH,cd:0,hit:0,swing:0,dir:1-2*s,side:k%2?1:-1})}}
 }
 // Reuse grid buckets for nearby target search and contact resolution.
 const cell=40,grid=Array.from({length:240},()=>[])
@@ -156,17 +207,17 @@ function spaceRanks(){
  a.y=Math.min(316,Math.max(44,a.y+Math.min(5,Math.max(-5,a.py))))
  }
 }
-function hurt(a,d){if(a.h<=0)return;a.h-=d;a.hit=4
+function hurt(a,d,wipe=false){if(!wipe&&tech[a.s][1]===3)d*=.9;if(a.h<=0)return;a.h-=d;a.hit=4
 if(a.h<=0){kills[1-a.s]++;fx.push([a.x,a.y,0,0,10,10])}}
 const dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2
 // One cast per side. No changes to production, castle health or economy.
 let flashUntil=0,charges,pressure,castTime
 function cast(side){
- if(mode!=='run'||!charges[side])return false
+ if(mode!=='run'||!charges[side]||step<ready[side])return false
  const targets=units.filter(u=>u.s!==side&&u.h>0)
  if(!targets.length)return false
- charges[side]--;if(side)castTime=time()
- for(const u of targets)hurt(u,u.h)
+ charges[side]--;ready[side]=step+900;if(side)castTime=time()
+ for(const u of targets)hurt(u,u.h,true)
  units=units.filter(u=>u.h>0)
  for(const u of units){u.pin=null;u.blocker=null}
  pressure=0
@@ -205,11 +256,16 @@ function deploy(){
 let i=[2,1,0,3,4,0,1,2,3,0][(wave-1)%10]
 if(rand()<.35)i=[1,3,0,2,3][lineup[0][Math.floor(rand()*lineup[0].length)]]
 if(lineup[0].filter(t=>t===0).length>=lineup[0].length*.65&&rand()<.75)i=1
+if(lineup[1].length>=10){
+ const plan=lineup[0].filter(v=>v===2||v===0).length>=6?[3,3,3,0,1]:lineup[0].filter(v=>v===1).length>=4?[4,4,4,1,1]:[2,0,0,0,1]
+ const branch=plan.slice(total(1)).find(v=>tech[1][v]<3)
+ if(branch!==undefined)upgrade(1,branch)
+}
 buy(1,i);waveStart()}
 function tick(){
 if(mode!='run')return
 step++
-if(step%30===0){const inc=stage(step-1).income;gold[0]+=inc;gold[1]+=inc}
+if(step%30===0){const inc=stage(step-1).income;for(let s=0;s<2;s++)gold[s]+=inc+Number(tech[s][2]>0)}
 if(step%30===0)for(let s=0;s<2;s++){let b=units.find(a=>a.s!==s&&Math.abs(a.x-(s?885:75))<95);if(b)hurt(b,55)}
 if(step===3600||step===7200)say(stage(step).name+(step===7200?(timed?' · 체력 차이 420 미만 시 연장':' · 5분부터 무제한 결전'):'')+' · '+stage(step).interval+'초마다 출격 · 초당 '+stage(step).income+'G')
 if(step===due&&step<END&&step!==REG)deploy()
@@ -222,7 +278,7 @@ const backs=[[],[]]
 for(const u of units)if(u.i===1||u.i===4)backs[u.s].push(u)
 for(let a of units){
 if(a.h<=0)continue
-a.hit--;a.cd--;a.swing--
+a.hit--;a.cd-=tech[a.s][0]===3?1.15:1;a.swing--
 let q=types[a.i],enemy=1-a.s,dx=(enemy?885:75)-a.x,dy=Math.min(238,Math.max(132,a.y))-a.y
 let d=dx*dx+dy*dy,b=null,best=Math.min(d,155**2)
 // Choose a new flank route from the living back line on every wave.
@@ -299,17 +355,17 @@ if(d>q[4]){
  a.x+=vx*speed;a.y+=vy*speed
 }else if(a.cd<=0){
 a.swing=6;a.dir=dx>=0?1:-1
-a.cd=[21,28,24,26,36][a.i];fx.push([a.x,a.y,dx,dy,6,6,a.i])
+a.cd=(tech[a.s][0]===3&&a.cd> -1.15?a.cd:0)+[21,28,24,26,36][a.i];fx.push([a.x,a.y,dx,dy,6,6,a.i])
 if(b){
 let impact=a.i===3&&!a.charged&&b.i!==2?16:0
 a.charged=true
-hurt(b,q[3]*(q[6]===b.i?(a.i===4?1.6:a.i===1?2.1:1.8):1)+impact)
+strike(a,b,power(a.s)*(q[3]*(q[6]===b.i?(a.i===4?1.6:a.i===1?2.1:1.8):1)+impact))
 if(a.i===4){
  const nearby=units.filter(u=>u!==b&&u.h>0&&u.s===enemy&&dist2(u,b)<32**2)
  nearby.sort((x,y)=>dist2(x,b)-dist2(y,b))
- for(const u of nearby.slice(0,3))hurt(u,12)
+ for(const u of nearby.slice(0,3))hurt(u,12*power(a.s))
 }}
-else hp[enemy]=Math.max(0,hp[enemy]-q[3]*(step>REG?2:1))}}
+else hp[enemy]=Math.max(0,hp[enemy]-Math.round(q[3]*power(a.s))*(step>REG?2:1))}}
 units=units.filter(a=>a.h>0)
 spaceRanks()
 const gap=Math.abs(hp[0]-hp[1]),destroyed=!hp[0]||!hp[1]
@@ -325,6 +381,11 @@ defendCastle()
 }
 function draw(){
 g.drawImage(bg,0,0)
+tech.forEach((row,s)=>row.forEach((l,i)=>{if(!l)return
+ const x=(s?914:46)+(i-2)*14
+ box(x-1,155,12,16+l*5,'#392c40');box(x,156,10,14+l*5,tints[i])
+ for(let k=0;k<l;k++)box(x+2,160+5*k,6,2,'#392c40')
+}))
 for(let a of units){
 let s=a.s,r=a.swing>0?a.dir:1-2*s
 let x=a.x+r*(a.swing>0?2:0)-r*(a.hit>0?2:0),y=a.y+Math.sin(step*.32+a.x),c=a.hit>0?'#fff':colors[s]
@@ -339,20 +400,25 @@ if(a.i===2)box(x+(s?-21:0),y,21,2,'#674434')
 else box(x+r*7,y-6,3,13,a.i===1?'#744222':'#fff')
 if(!a.i)box(x+r*4-4,y,8,8,c)
 if(a.i===4)box(x+r*7-1,y-10,5,5,'#fd8bff')
-if(a.h<types[a.i][2])box(x-6,y-16,12*a.h/types[a.i][2],2,'#fff289')}
+if(a.h<a.maxH)box(x-6,y-16,12*a.h/a.maxH,2,'#fff289')}
 for(let [x,y,dx,dy,l,m,i] of fx){
-let f=1-l/m;if(m===10){g.globalAlpha=1-f;box(x-6,y+f*9,12,5,'#463951');for(let j=0;j<6;j++)box(x+Math.cos(j)*f*16,y+Math.sin(j)*f*15-8*f,4,4,j%2?'#fff':'#ffd560');g.globalAlpha=1}
+let f=1-l/m;if(m===9){for(let k=0;k<12;k++){let t=k*Math.PI/6;box(x+Math.cos(t)*40*f,y+Math.sin(t)*40*f,5,5,k%2?'#aa37ff':'#ffcaff')}box(x-3,y-3,7,7,'#fff')}else if(m===10){g.globalAlpha=1-f;box(x-6,y+f*9,12,5,'#463951');for(let j=0;j<6;j++)box(x+Math.cos(j)*f*16,y+Math.sin(j)*f*15-8*f,4,4,j%2?'#fff':'#ffd560');g.globalAlpha=1}
 else if(i===1||i===4){box(x+dx*f-3,y+dy*f,8,3,i===4?'#ea8bff':'#fff9ad')}
 else for(let j=-2;j<=2;j++)box(x+dx+j*2,y+dy+j*(2-f*4),3,3,'#fff2a0')}
 }
 function time(){return Math.floor(step/1800)+':'+String(Math.floor(step/30)%60).padStart(2,'0')}
 function hud(){
+ $('fort').disabled=mode!=='run'
+ const cost=costs[total(0)]
+ $('fort').innerHTML='본성 ↑<br>'+(cost?cost+'G':'완료')
+ $('fort').className=gold[0]>=cost?'on':''
+ $('fort').style.color=gold[0]>=cost?'#142639':'#fc0'
 let count=units.filter(a=>!a.s).length
-$('ult').disabled=mode!=='run'||!charges[0]||units.length===count
-$('ult').textContent=charges[0]?'⚡ 적 전멸 1회':'⚡ 사용 완료'
-$('enemyUlt').textContent=(charges[1]?'적 필살기 1회':'적 필살기 사용 '+castTime)
+$('ult').disabled=mode!=='run'||!charges[0]||step<ready[0]||units.length===count
+$('ult').textContent=charges[0]?(step<ready[0]?'⚡ '+Math.ceil((ready[0]-step)/30)+'초':'⚡ 적 전멸 '+charges[0]+'회'):'⚡ 사용 완료'
+$('enemyUlt').textContent=(charges[1]?'적 필살기 '+charges[1]+'회':'적 필살기 사용 '+castTime)
 $('blue').textContent='◆ '+hp[0]+' · '+count+'명';$('red').textContent=(units.length-count)+'명 · '+hp[1]+' ◆'
-$('timer').textContent=time()+(step>=REG&&mode!=='end'?(timed?' 연장×2':' 결전×2'):'');$('cash').innerHTML=gold[0]+' G<br>'+lineup[0].length+'/12'
+$('timer').textContent=time()+(step>=REG&&mode!=='end'?(timed?' 연장×2':' 결전×2'):'');$('cash').innerHTML=gold[0]+' G<br>'+lineup[0].length+'/'+cap(0)
 $('nextWave').textContent=mode==='end'?'전투 종료':(timed?'C ':'D ')+(timed&&step>=7200?stage(step).name+' '+Math.abs(hp[0]-hp[1])+'/420':(!timed&&step>=REG?'결전':stage(step).name)+' · '+wave+'차')+' · '+(due>=END?'마지막 출격':'다음 '+Math.ceil((due-step)/30)+'초')
 $('trade').className=selling?'on':''
 $('trade').textContent=selling?'판매 취소':'판매'
@@ -363,12 +429,12 @@ cards.forEach((b,i)=>{
  const count=lineup[0].filter(j=>j===i).length
  const label=types[i][0]+' ×'+count+'<br><b>'+(selling?'+'+refund(i):types[i][1])+' G</b>'
  if(b.cached!==label){b.innerHTML=label;b.cached=label}
- b.disabled=mode!=='run'||(selling?count===0||lineup[0].length<=1:gold[0]<types[i][1]||lineup[0].length>=12)
+ b.disabled=mode!=='run'||(selling?count===0||lineup[0].length<=1:gold[0]<types[i][1]||lineup[0].length>=cap(0))
 })
 $('speed').textContent=rate+'×';$('hold').disabled=mode!=='run';$('retry').disabled=mode==='intro'
 }
 function panel(t,msg,label,fn){$('rules').hidden=true;$('veil').hidden=false;$('title').textContent=t;$('info').innerHTML=msg;$('go').textContent=label;$('go').onclick=fn}
-function init(){due=450;flashUntil=0;$('alertUlt').textContent='';castTime=null;charges=[1,1];pressure=0;selling=false;$('scout').textContent='';$('notice').textContent='';$("perf").textContent="— FPS";seed=17;units=[];fx=[];hp=[4200,4200];gold=[135,135];lineup=[[0,1],[0,1]];kills=[0,0];step=acc=wave=0;rate=1;mode='intro';draw();hud()}
+function init(){$('forge').hidden=true;tech=[[0,0,0,0,0],[0,0,0,0,0]];extra=[0,0];ready=[0,0];due=450;flashUntil=0;$('alertUlt').textContent='';castTime=null;charges=[1,1];pressure=0;selling=false;$('scout').textContent='';$('notice').textContent='';$("perf").textContent="— FPS";seed=17;units=[];fx=[];hp=[4200,4200];gold=[135,135];lineup=[[0,1],[0,1]];kills=[0,0];step=acc=wave=0;rate=1;mode='intro';draw();hud()}
 function resume(){normalize();mode='run';$('veil').hidden=true;last=since=performance.now();frames=0;hud()}
 function start(){init();resume();waveStart();buy(1,2);buy(1,1);hud();draw()}
 function pause(){if(mode==='run'){mode='pause';panel('일시정지','전투 시간과 골드 획득이 멈췄어요.','계속',resume);hud()}}
