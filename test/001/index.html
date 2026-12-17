@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.6e</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.6f</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -24,7 +24,7 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=ult disabled>⚡ 전멸 1</button><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button><button id=screenBtn aria-pressed=false>⛶ 전체화면</button></header>
 <div hidden id=screenHelp role=alert>전체화면을 열 수 없어요. 앱 메뉴에서 ‘다른 브라우저로 열기’를 선택하거나 주소를 복사해 Chrome에서 열어 주세요.<button id=dismissHelp>닫기</button></div>
 <main><canvas id=field width=960 height=360></canvas><span id=scout></span><span id=alertUlt role=status></span><span id=notice></span><div id=veil><strong id=title></strong><div id=info></div><button id=go class=on></button></div></main>
-<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.6e</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
+<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.6f</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
 <script>
 const g=field.getContext('2d'), colors=['#205aea','#d43c41'],levels=[10,30,50,100,150,250],dt=1/30;
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -78,7 +78,17 @@ function sell(i){
 $('trade').onclick=()=>{if(mode!=='run')return;selling=!selling;if(selling)say('팔 병종 선택 · 1칸 60% 환급 · 출격 병력 유지');else $('notice').textContent='';hud()}
 const cards=types.map((q,i)=>{let b=document.createElement('button');$('deck').appendChild(b);b.onclick=()=>selling?sell(i):buy(0,i);return b})
 function buy(s,i){if(mode!='run'||gold[s]<types[i][1]||lineup[s].length>=12)return;gold[s]-=types[i][1];lineup[s].push(i);if(!s){if(lineup[0].length===12)say('편성 완료 · 판매 후 새 병종 구매');hud()}}
+const REG=9000, END=10800, GAP=420
+const stages=[
+ {name:'초반',interval:15,income:3},
+ {name:'중반',interval:12,income:4},
+ {name:'총력전',interval:10,income:5},
+ {name:'연장',interval:8,income:6}
+]
+function stage(t){return stages[t<3600?0:t<7200?1:t<REG?2:3]}
+let due
 function waveStart(){
+due=step+stage(step).interval*30
 $('scout').textContent='적 출격 슬롯　'+types.map((q,i)=>q[0]+' '+lineup[1].filter(j=>j===i).length).join(' · ')
 
 wave++
@@ -166,22 +176,25 @@ function defendCastle(){
  const siege=near>=6&&(foes>=allies+2||hp[1]<=2940)
  const rally=step>=5400&&hp[1]<=hp[0]&&pushed>=6&&foes>=allies
  const closing=step>=8550&&hp[1]<=hp[0]&&foes>=8&&pushed>=4
- const waitWave=step%450>=(step<2700?420:360)&&step<8550&&threat*2<hp[1]
+ const waitWave=due-step<=(step<2700?30:90)&&due<END&&threat*2<hp[1]
  pressure=(siege||closing||rally)?pressure+1:0
  if(emergency||(step>=900&&pressure>=24&&!waitWave))cast(1)
 }
-function tick(){
-if(mode!='run')return
-step++
-if(step%30===0){gold[0]+=3;gold[1]+=3}
-if(step%30===0)for(let s=0;s<2;s++){let b=units.find(a=>a.s!==s&&Math.abs(a.x-(s?885:75))<95);if(b)hurt(b,55)}
-if(step%450===0){
+function deploy(){
 let i=[2,1,0,3,4,0,1,2,3,0][(wave-1)%10]
 if(rand()<.35)i=[1,3,0,2,3][lineup[0][Math.floor(rand()*lineup[0].length)]]
 if(lineup[0].filter(t=>t===0).length>=lineup[0].length*.65&&rand()<.75)i=1
 buy(1,i);waveStart()}
+function tick(){
+if(mode!='run')return
+step++
+if(step%30===0){const inc=stage(step-1).income;gold[0]+=inc;gold[1]+=inc}
+if(step%30===0)for(let s=0;s<2;s++){let b=units.find(a=>a.s!==s&&Math.abs(a.x-(s?885:75))<95);if(b)hurt(b,55)}
+if(step===3600||step===7200)say(stage(step).name+(step===7200?' · 체력 차이 420 미만 시 연장':'')+' · '+stage(step).interval+'초마다 출격 · 초당 '+stage(step).income+'G')
+if(step===due&&step<END&&step!==REG)deploy()
 fx=fx.filter(p=>--p[4]>0)
 rebuild()
+
 // One spear can pin only one rider until separation or death.
 for(const p of units)if(p.pin&&(p.pin.h<=0||dist2(p,p.pin)>48**2))p.pin=null
 const backs=[[],[]]
@@ -275,11 +288,19 @@ if(a.i===4){
  nearby.sort((x,y)=>dist2(x,b)-dist2(y,b))
  for(const u of nearby.slice(0,3))hurt(u,12)
 }}
-else hp[enemy]=Math.max(0,hp[enemy]-q[3])}}
+else hp[enemy]=Math.max(0,hp[enemy]-q[3]*(step>REG?2:1))}}
 units=units.filter(a=>a.h>0)
 spaceRanks()
-if(hp[0]&&hp[1]&&step<9000)defendCastle()
-if(!hp[0]||!hp[1]||step>=9000){mode='end';panel(hp[0]===hp[1]?'무승부':hp[0]>hp[1]?'승리!':'패배',time()+' · 적 처치 '+kills[0]+' · 아군 손실 '+kills[1]+'<br>남은 본성 체력　'+hp.join(' / '),'한 판 더',start)}
+const gap=Math.abs(hp[0]-hp[1]),destroyed=!hp[0]||!hp[1]
+if(destroyed||step>=END||(step===REG&&gap>=GAP)){
+ mode='end'
+ const result=hp[0]===hp[1]||(!destroyed&&gap<GAP)?'무승부':hp[0]>hp[1]?'승리!':'패배'
+ const reason=destroyed?'본성 파괴':(step===REG?'정규전':'연장전')+' · 체력 차이 '+gap+' / 판정 기준 '+GAP
+ panel(result,reason+'<br>'+time()+' · 적 처치 '+kills[0]+' · 아군 손실 '+kills[1]+'<br>남은 본성 체력　'+hp.join(' / '),'한 판 더',start)
+ return
+}
+if(step===REG){deploy();say('연장전 60초 · 본성 피해 2배 · 420점 차 미만 무승부')}
+defendCastle()
 }
 function draw(){
 g.drawImage(bg,0,0)
@@ -310,8 +331,8 @@ $('ult').disabled=mode!=='run'||!charges[0]||units.length===count
 $('ult').textContent=charges[0]?'⚡ 적 전멸 1회':'⚡ 사용 완료'
 $('enemyUlt').textContent=(charges[1]?'적 필살기 1회':'적 필살기 사용 '+castTime)
 $('blue').textContent='◆ '+hp[0]+' · '+count+'명';$('red').textContent=(units.length-count)+'명 · '+hp[1]+' ◆'
-$('timer').textContent=time();$('cash').innerHTML=gold[0]+' G<br>'+lineup[0].length+'/12'
-$('nextWave').textContent=wave+'차 출격　다음 '+Math.ceil((450-step%450)/30)+'초'
+$('timer').textContent=time()+(step>=REG&&mode!=='end'?' 연장×2':'');$('cash').innerHTML=gold[0]+' G<br>'+lineup[0].length+'/12'
+$('nextWave').textContent=mode==='end'?'전투 종료':(step>=7200?stage(step).name+' '+Math.abs(hp[0]-hp[1])+'/420':stage(step).name+' · '+wave+'차')+' · '+(due>=END?'마지막 출격':'다음 '+Math.ceil((due-step)/30)+'초')
 $('trade').className=selling?'on':''
 $('trade').textContent=selling?'판매 취소':'판매'
 $('trade').disabled=mode!=='run'||lineup[0].length<=1
@@ -326,7 +347,7 @@ cards.forEach((b,i)=>{
 $('speed').textContent=rate+'×';$('hold').disabled=mode!=='run';$('retry').disabled=mode==='intro'
 }
 function panel(t,msg,label,fn){$('veil').hidden=false;$('title').textContent=t;$('info').innerHTML=msg;$('go').textContent=label;$('go').onclick=fn}
-function init(){flashUntil=0;$('alertUlt').textContent='';castTime=null;charges=[1,1];pressure=0;selling=false;$('scout').textContent='';$('notice').textContent='';$("perf").textContent="— FPS";seed=17;units=[];fx=[];hp=[4200,4200];gold=[135,135];lineup=[[0,1],[0,1]];kills=[0,0];step=acc=wave=0;rate=1;mode='intro';draw();hud()}
+function init(){due=450;flashUntil=0;$('alertUlt').textContent='';castTime=null;charges=[1,1];pressure=0;selling=false;$('scout').textContent='';$('notice').textContent='';$("perf").textContent="— FPS";seed=17;units=[];fx=[];hp=[4200,4200];gold=[135,135];lineup=[[0,1],[0,1]];kills=[0,0];step=acc=wave=0;rate=1;mode='intro';draw();hud()}
 function resume(){normalize();mode='run';$('veil').hidden=true;last=since=performance.now();frames=0;hud()}
 function start(){init();resume();waveStart();buy(1,2);buy(1,1);hud();draw()}
 function pause(){if(mode==='run'){mode='pause';panel('일시정지','전투 시간과 골드 획득이 멈췄어요.','계속',resume);hud()}}
@@ -343,7 +364,7 @@ if(Math.floor(before/6)!==Math.floor(step/6)||mode==='end')hud()
 draw();frames++;if(now-since>=1000){$('perf').textContent=Math.round(frames*1000/(now-since))+' FPS';frames=0;since=now}}
 requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});matchMedia('(orientation:portrait)').onchange=e=>{if(e.matches)pause()}
-init();panel('성채 전투　·　1 vs AI','⚡ 필살기 · 각 진영 한 판에 한 번, 누르면 적 병력만 즉시 제거<br>15초마다 출격 · 궁수나 마법사가 있으면 창병이 슬롯당 1명씩 최대 2명 측면 호위<br>판매 → 병종 선택 시 1칸 환급(60%) · 최소 1칸 유지<br>초당 3 G · 최대 12칸 · 5분 뒤 남은 성 체력으로 승부','전투 시작',start)
+init();panel('성채 전투　·　1 vs AI','⚡ 필살기 · 각 진영 한 판에 한 번, 누르면 적 병력만 즉시 제거<br>출격 15 → 12 → 10 → 8초 · 수입 3 → 4 → 5 → 6G/초<br>판매 → 병종 선택 시 1칸 환급(60%) · 최소 1칸 유지<br>본성 파괴 시 승리 · 5분에 체력 차이 420 미만이면 1분 연장<br>연장전 본성 피해 2배 · 6분에도 420 미만이면 무승부','전투 시작',start)
 requestAnimationFrame(frame)
 </script>
 
