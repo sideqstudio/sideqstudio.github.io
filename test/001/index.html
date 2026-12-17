@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.6</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.6a</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -11,10 +11,11 @@ footer{font-size:1em}#veil{position:absolute;inset:0;background:#07121dbb;displa
 #ult:disabled{background:#24374b;color:#d3deeb;border-color:#526477}
 #notice{top:auto;bottom:3%;z-index:1}
 @media(max-width:760px){header b,header a,header #perf{display:none}header{gap:3px;font-size:11px}#tip{max-width:48%}}
+#tip{text-align:center;color:#ffe39b;word-break:keep-all}footer{line-height:1.25}
 </style>
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=ult disabled>⚡ 전멸 1</button><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button></header>
 <main><canvas id=field width=960 height=360></canvas><span id=scout></span><span id=notice></span><div id=veil><strong id=title></strong><div id=info></div><button id=go class=on></button></div></main>
-<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.6</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
+<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.6a</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
 <script>
 const g=field.getContext('2d'), colors=['#205aea','#d43c41'],levels=[10,30,50,100,150,250],dt=1/30;
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -42,9 +43,9 @@ function sell(i){
  lineup[0].splice(k,1);gold[0]+=refund(i);selling=false
  say(types[i][0]+' 1칸 판매 +'+refund(i)+'G · 구매 가능');hud()
 }
-$('trade').onclick=()=>{if(mode!=='run')return;selling=!selling;$('notice').textContent='';hud()}
+$('trade').onclick=()=>{if(mode!=='run')return;selling=!selling;if(selling)say('팔 병종 선택 · 1칸 60% 환급 · 출격 병력 유지');else $('notice').textContent='';hud()}
 const cards=types.map((q,i)=>{let b=document.createElement('button');$('deck').appendChild(b);b.onclick=()=>selling?sell(i):buy(0,i);return b})
-function buy(s,i){if(mode!='run'||gold[s]<types[i][1]||lineup[s].length>=12)return;gold[s]-=types[i][1];lineup[s].push(i);if(!s)hud()}
+function buy(s,i){if(mode!='run'||gold[s]<types[i][1]||lineup[s].length>=12)return;gold[s]-=types[i][1];lineup[s].push(i);if(!s){if(lineup[0].length===12)say('편성 완료 · 판매 후 새 병종 구매');hud()}}
 function waveStart(){
 $('scout').textContent='적 출격 슬롯　'+types.map((q,i)=>q[0]+' '+lineup[1].filter(j=>j===i).length).join(' · ')
 
@@ -251,7 +252,7 @@ $('trade').className=selling?'on':''
 $('trade').textContent=selling?'판매 취소':'판매'
 $('trade').disabled=mode!=='run'||lineup[0].length<=1
 $('deck').className=selling?'sell':''
-$('tip').textContent=selling?'팔 병종 선택 · 1칸 60% 환급 · 출격 병력 유지':lineup[0].length===12?'편성 완료 · 판매 후 새 병종 구매':'검사 → 창병 → 기병 → 궁수 → 검사　|　마법사 주변 3명'
+$('tip').textContent='검사 → 창병 → 기병 → 궁수 → 검사　|　마법사 주변 3명'
 cards.forEach((b,i)=>{
  const count=lineup[0].filter(j=>j===i).length
  const label=types[i][0]+' ×'+count+'<br><b>'+(selling?'+'+refund(i):types[i][1])+' G</b>'
@@ -279,3 +280,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});m
 init();panel('성채 전투　·　1 vs AI','⚡ 필살기 · 각 진영 한 판에 한 번, 누르면 적 병력만 즉시 제거<br>15초마다 출격 · 궁수나 마법사가 있으면 창병이 슬롯당 1명씩 최대 2명 측면 호위<br>판매 → 병종 선택 시 1칸 환급(60%) · 최소 1칸 유지<br>초당 3 G · 최대 12칸 · 5분 뒤 남은 성 체력으로 승부','전투 시작',start)
 requestAnimationFrame(frame)
 </script>
+
