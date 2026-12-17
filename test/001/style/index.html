@@ -1,0 +1,767 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 병종 디자인 비교 A · E</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
+header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
+nav{padding:5px 1vw}button{background:#223b50;color:#fff;line-height:1.4;padding:4px 1px}button:disabled{opacity:.58}button:active{background:#526880}
+footer{font-size:1em}#veil{position:absolute;inset:0;background:#07121dbb;display:grid;place-content:center;text-align:center;gap:9px;color:#fff;line-height:1.6}#veil[hidden]{display:none}#veil strong{color:#ffda68;font-size:1.6em}#veil button{width:65%;margin:auto}#cash{color:#ffd052}#blue{color:#87ceff}#red{color:#ff9390}
+@media(max-height:330px){header,nav{padding:2px}#veil{gap:2px}}
+#trade{flex:0 0 12%;border-color:#f1bb74;color:#ffdb99}#trade.on{background:#913f35;color:white}#scout{position:absolute;right:1%;top:2%;padding:4px 8px;background:#172330dc;color:#ffdbd6;border-radius:6px;pointer-events:none}#deck.sell button:not(#trade){background:#62352f;border-color:#ffae80}#cash{min-width:8%}#notice{position:absolute;left:1%;top:2%;background:#132c3bdd;color:#ffdc85;padding:4px;border-radius:5px;pointer-events:none}#notice:empty{display:none}#deck button{touch-action:manipulation}#deck b{pointer-events:none}#veil{z-index:2}
+@media(max-width:740px){#deck{gap:3px}footer{font-size:10px}header button{padding:4px}#scout,#notice{font-size:10px}}
+#ult{background:#ffcc00;color:#132230;border-color:#ffe486;min-width:7em}
+#ult:disabled{background:#24374b;color:#d3deeb;border-color:#526477}
+#notice{top:auto;bottom:3%;z-index:1}
+@media(max-width:760px){header b,header a,header #perf{display:none}header{gap:3px;font-size:11px}#tip{max-width:48%}}
+#tip{text-align:center;color:#ffe39b;word-break:keep-all}footer{line-height:1.25}
+#alertUlt{position:absolute;top:27%;left:50%;transform:translateX(-50%);background:#40151eea;border:1px solid #ff8376;color:white;border-radius:7px;padding:6px 12px;pointer-events:none;white-space:nowrap}#alertUlt:empty{display:none}
+body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#screenBtn{color:#ffdd7b;border-color:#a3894f;white-space:nowrap}
+#screenHelp{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;max-width:90vw;width:360px;padding:14px;background:#142639;border:1px solid #ffcd24;border-radius:10px;line-height:1.5;text-align:center}
+#screenHelp button{display:block;width:100%;margin-top:10px}
+@media(max-width:930px){header a{display:none}header{gap:4px}header button{padding:4px 6px}}
+@media(max-width:620px){header{flex-wrap:wrap;gap:2px}header button{padding:3px}#ult{min-width:0}header span{white-space:nowrap}}
+@media(max-height:360px){#veil{font-size:clamp(10px,3.7dvh,13px);line-height:1.28;gap:3px;overflow:auto}#veil button{min-height:32px}#veil strong{font-size:1.25em}}
+#veil{overflow:auto;align-content:safe center;line-height:1.4;padding:4px}
+#rules:not([hidden]){display:flex;gap:8px;justify-content:center}
+#rules button{width:auto;padding:6px 12px;background:#11293d;color:#c1d4df;min-height:38px}
+#rules button[aria-pressed=true]{background:#193e51;border:2px solid #ffcd24;color:#ffdd72}
+#veil #go{min-width:170px}
+@media(max-height:420px){#veil{gap:4px;line-height:1.28}#veil strong{font-size:1.2em}#veil button{min-height:34px}#rules button{padding:3px 9px}}
+#fort{flex:0 0 11%;color:#fc0;border-color:#fc0}#forge:not([hidden]){position:fixed;inset:0;background:#050e1be8;z-index:20;display:grid;place-items:center;overflow:auto}#forge article{width:min(94vw,850px);background:#142639;padding:2vh 2vw;border:1px solid #55708b;border-radius:12px;font-size:clamp(12px,min(2vw,4vh),18px)}#paths{display:grid;gap:1vh;margin:2vh 0}#paths button{text-align:left;padding:1vh 2vw;min-height:0;border-left:5px solid var(--t)}#paths button.on{background:#334f68;color:white;border-color:var(--t)}#paths strong{display:inline-block;width:8em;color:var(--t)}#forge section{display:flex;gap:10px;align-items:center}#forge section button{min-height:32px}#forge section small{flex:2}#foe{float:right}
+#inspect{position:absolute;right:0;top:16%;width:10%;height:59%;border:none;background:transparent}
+#inspect span{position:absolute;bottom:0;right:8%;white-space:nowrap;background:#351f2eee;color:#ffdbd6;border:1px solid #e99783;padding:3px 6px;border-radius:6px;font-size:.85em}
+#actions{display:flex;gap:8px;justify-content:center}#review{min-width:100px;color:#ffda70}
+#report:not([hidden]){position:fixed;inset:0;z-index:25;background:#050d19e8;overflow:auto;display:grid;place-items:center}
+#report article{width:min(92vw,760px);background:#142639;border:1px solid #536b85;border-radius:12px;padding:2vh 2vw;font-size:clamp(12px,min(2vw,4vh),18px)}
+#report table{width:100%;text-align:center;border-collapse:collapse;margin:1vh 0}
+#report td,#report th{padding:1vh 4px;border-bottom:1px solid #32475b}
+#report td:last-child,#report th:last-child{text-align:left;padding-left:3vw}
+#report button{width:100%;min-height:32px}#report small{float:right}
+#trade,#labBtn{flex:0 0 9%}#labBtn{border-color:#ac88e6;color:#e8cfff}#labBtn.lit{background:#663cac;color:white}
+#lab:not([hidden]){position:fixed;inset:0;z-index:26;overflow:auto;display:grid;place-items:center;background:#070e1cea}
+#lab article{width:min(94vw,780px);background:#162338;border:1px solid #a484df;border-radius:12px;padding:3vh 2vw;font-size:clamp(12px,min(2vw,4vh),18px)}
+#lab section{display:flex;gap:6px;margin:2vh 0}#lab button{min-height:34px}#lab button.on{background:#dac1ff;color:#21143e}
+#lab small{display:block}#lab strong{color:#dbc2ff}#lab footer{padding:0;gap:8px}#lab footer span{flex:2}
+#myCastle{position:absolute;left:0;top:16%;width:10%;height:55%;border:none;background:transparent;cursor:pointer}
+#guideBtn{color:#ffe193;border-color:#ac8952;flex:1.4!important}
+#forge #guide[hidden],#forge #shop[hidden]{display:none}
+#guide table{border-collapse:collapse;width:100%;margin:1.5vh 0;font-size:.94em}
+#guide td{border-bottom:1px solid #395265;padding:1.4vh .45vw;line-height:1.35}
+#guide td:first-child,#guide td:last-child{white-space:nowrap}
+#guide td:last-child{text-align:right;color:#ffdc82}
+#guide small{float:right}
+#guideBack{width:100%}
+#lab #how{float:right;padding:3px 10px;min-height:30px;border-color:#b599df;color:#ecdfff}
+#labHelp{line-height:1.5}#labHelp div{margin:2vh 0}#labHelp section{clear:both}#labHelp section span{flex:1;text-align:center;background:#243956;padding:1.5vh 0;border-radius:6px}#helpBack{width:100%}#lab #drop{clear:both}
+#manual:not([hidden]){position:fixed;inset:0;z-index:26;background:#070e1cf0;display:grid;place-items:center;overflow:auto}
+#manual article{width:min(94vw,900px);background:#142639;padding:2vh 2vw;border-radius:12px;border:1px solid #597694;font-size:clamp(12px,min(1.9vw,3.9vh),17px)}
+#manual section{display:grid;grid-template-columns:1fr 1fr;gap:1.5vh 1vw;margin:1.8vh 0}
+#manual section div{background:#20384e;padding:1.3vh 1vw;border-radius:6px;line-height:1.4;color:#e6eef9;font-weight:500}
+#manual b{display:block;color:#ffda6b}#manual button{width:100%;min-height:32px}#readMe{color:#ffdc82;min-width:95px}
+#manual table{width:100%;border-collapse:collapse;text-align:center;margin:1.5vh 0}#manual th{color:#ffda6b}#manual td{border-bottom:1px solid #375064;padding:1vh 0}#manual td:last-child{text-align:left}#manual summary{cursor:pointer;color:#ffda6b;padding:1.5vh 1vw;background:#263f59;border-radius:6px}#manual details{margin-bottom:1.5vh;line-height:1.45}
+#openBook,#labBook{color:#e4caff;border-color:#ab85d4}#openBook{min-width:90px}#lab #labBook{float:right;padding:3px 9px;min-height:30px;margin-right:6px}
+#book:not([hidden]){position:fixed;inset:0;z-index:40;background:#07111df5;overflow:auto;display:grid;place-items:center}
+#book article{width:min(95vw,960px);border-radius:12px;background:#142639;padding:2vh 2vw;border:1px solid #48657b;font-size:clamp(12px,min(1.85vw,3.8vh),18px);line-height:1.45;word-break:keep-all}
+#book header{padding:0}#book header button{min-height:32px}
+#book nav,#entries{display:flex;gap:1vw;padding:1.5vh 0}
+#book nav button{min-height:33px}
+#entries div{flex:1;background:#20364c;border-radius:8px;padding:1.6vh 1vw;border-top:3px solid var(--ink)}
+#entries strong{color:var(--ink);font-size:1.13em}#entries small{display:block;margin:.6vh 0;color:#dce7ef}
+#entries .forecast{box-shadow:inset 0 0 0 2px #fc0}
+#book p{margin:.6vh 0}#bookStats{color:#99e6cf}
+body>header>*:not(#screenBtn):not(#label),body>nav,body>footer,main>*:not(canvas){display:none!important}#label{color:#ffcf28}#tools{display:flex;padding:5px;gap:5px;background:#112334}#tools button{min-height:37px}#tools .on{background:#ffd342;color:#132638}
+</style>
+<header><div id=label>SIDE:Q　/　병종 시안　·　외형 비교 전용</div><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=ult disabled>⚡ 전멸 1</button><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button><button id=screenBtn aria-pressed=false>⛶ 전체화면</button></header>
+<div hidden id=screenHelp role=alert>전체화면을 열 수 없어요. 앱 메뉴에서 ‘다른 브라우저로 열기’를 선택하거나 주소를 복사해 Chrome에서 열어 주세요.<button id=dismissHelp>닫기</button></div>
+<main><canvas id=field width=960 height=360></canvas><button id=myCastle aria-label="아군 본성 강화"></button><button id=inspect aria-label="적 본성 강화 비교"><span>강화 보기</span></button><span id=scout></span><span id=alertUlt role=status></span><span id=notice></span><div id=veil><strong id=title></strong><div id=rules hidden role=group aria-label="승리 조건"><button id=timed>C · 시간제 판정</button><button id=unlimited>D · 본성 파괴</button></div><div id=info></div><div id=actions><button id=openBook>진화 도감</button><button id=readMe>게임 방법</button><button id=review hidden>강화 비교</button><button id=go class=on></button></div></div></main><div id=tools><button id=galleryBtn>병종 비교</button><button id=fight>모의전</button><button id=aBtn>A · SD</button><button id=eBtn>E · 혼합</button><button id=sizeBtn>120%</button><button id=iceBtn>기본 마법사</button><button id=stopBtn>정지</button></div>
+<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.8f</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><div id=shop><small id=foe></small><b id=rank></b><div id=paths></div><section><button id=guideBtn>최종 효과 보기</button><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></div><div id=guide hidden><small id=remaining></small><b>3단계 누적 효과</b><table id=finals></table><button id=guideBack class=on>강화 창으로 돌아가기</button></div></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><div id=labShop><button id=how>연성 안내</button><button id=labBook>진화 도감</button><strong>병종 연성　</strong><span id=stock></span><small id=drop></small><section id=recipes></section><small>강화할 병종 선택 · 병종당 2회 · 판매해도 이번 전투 동안 유지</small><section id=subjects></section><footer><span id=preview></span><button id=leave>돌아가기</button><button id=mix class=on>연성 150G</button></footer></div>
+<div id=labHelp hidden><strong>병종 연성 안내</strong>
+<div>3·6·9차처럼 3차례 출격마다 양쪽에 같은 무작위 재료 2개가 쌓여요.<br>재료 조합과 편성 중인 병종을 고른 뒤 <b>150G</b>를 쓰면 다음 출격부터 적용돼요.</div>
+<section id=howRecipes></section>
+<div>병종마다 최대 2회, 같은 조합도 가능해요. 공격을 두 번 고르면 총 +16%예요.<br>해당 병종의 모든 슬롯에 적용돼요. 판매 후 다시 사도 이번 판이 끝날 때까지 유지돼요.</div>
+<button class=on id=helpBack>연성 창으로 돌아가기</button></div></article></div><div id=manual hidden role=dialog aria-modal=true aria-label="게임 방법"><article>게임 방법　·　왼쪽 파란 성이 내 본성이에요
+<section>
+<div><b>1　본성을 지켜요</b>적 본성을 먼저 부수면 승리해요. D는 무제한, C는 5분 판정이에요. C에서 체력 차가 420 미만이면 1분 연장 후 같은 기준으로 판정해요.</div>
+<div><b>2　기본 12코스트로 편성해요</b>자동으로 쌓이는 골드로 병종을 사면 1칸(1코스트)을 써요. 다음 출격부터 매번 자동으로 병력이 나와요.</div>
+<div><b>3　상대 편성을 보고 바꿔요</b>검사 → 창병 → 기병 → 궁수 → 검사 순으로 유리해요. 마법사는 밀집한 적에 강해요. 판매 후 병종을 눌러 한 칸씩 바꿔요.</div>
+<div><b>4　본성으로 전략을 정해요</b>내 성을 눌러 총 5회, 계열별 최대 3회 강화해요. 최종 효과를 미리 볼 수 있어요. 적 성을 누르면 양쪽 강화를 비교해요.</div>
+<div><b>5　연성으로 병종을 키워요</b>3차례 출격마다 재료 2개를 받아요. 연성에서 조합과 병종을 고르면 150G로 다음 출격부터 강화해요.</div>
+<div><b>6　필살기로 전세를 뒤집어요</b>⚡ 적 전멸은 현재 적 병력만 없애요. 기본 1회라 적 증원이 나온 직후가 좋아요. 마법 3단계에서 1회 더 얻어요.</div>
+</section><details id=unitHelp><summary>병종별 가격과 출격 인원 · 기본 12칸 / 최대 14칸</summary>
+<p>처음엔 검사와 궁수가 한 칸씩 있어요. 2/12는 12칸 중 2칸 사용 중이라는 뜻이에요. 12/12가 되면 한 칸을 팔거나 본성의 생산 계열을 강화하세요. 생산 1단계는 13칸, 2단계는 14칸이에요.</p>
+<table><thead><tr><th>병종</th><th>한 칸 가격</th><th>한 칸당 출격</th><th>역할</th></tr></thead><tbody id=unitRows></tbody></table>
+<p>예를 들어 검사 ×2와 궁수 ×1은 총 3코스트예요. 출격할 때마다 검사 6명과 궁수 2명이 나와요. 골드는 구매할 때만 들어요.</p></details><button class=on id=manualBack>모드 선택으로 돌아가기</button></article></div><div id=book hidden role=dialog aria-modal=true aria-label="진화 도감"><article>
+<header><b>진화 도감　·　기획 미리보기</b><button id=closeBook>닫기 ×</button></header>
+<nav id=bookTabs></nav><p id=bookStats></p><p id=forecast></p>
+<div id=entries></div>
+<small>현재는 연성 능력치만 적용돼요. 진화와 특수 능력은 개발 예정이며 수치는 조정될 수 있어요.</small>
+</article></div><aside>↻　가로 화면으로 돌려 주세요</aside>
+<script>
+const g=field.getContext('2d'), colors=['#205aea','#d43c41'],levels=[10,30,50,100,150,250],dt=1/30;
+function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+let seed;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+seed=123;
+box(0,0,960,360,'#8aba52');
+for(let i=0;i<2500;i++)box(rand()*960,rand()*360,rand()*9+2,2,i%2?'#9ec95d':'#78a64a');
+for(let y of [0,360])for(let x=0;x<970;x+=15){let h=rand()*16;for(let i=0;i<3;i++)box(x,y+(y?h:-h)-28-i*4,26,42,['#183e33','#276144','#4c873c'][i])}
+for(let s=0;s<2;s++){
+let x=s?914:46;box(x-39,133,78,110,'#484253');box(x-36,137,72,98,'#ccbfa2');
+for(let a of [-30,30,0]){let y=a?130:94;box(x+a-12,y,24,86,'#f5dfb0');for(let i=0;i<8;i++)box(x+a-2*i-2,y-32+i*4,4*i+4,4,colors[s]);box(x+a-3,y+9,6,16,'#47394a')}
+box(x-14,197,28,46,'#402b29');box(x,36,2,28,'#493831');box(x+2,36,25,14,colors[s])}
+let bg=document.createElement('canvas');bg.width=960;bg.height=360;bg.getContext('2d').drawImage(field,0,0);
+// [병종, 가격, 체력, 공격력, 사거리, 속도, 유리한 상대, 출격 수]
+const types=[['검사',60,140,19,23,60,2,3],['궁수',60,74,17,128,60,0,2],['창병',50,108,18,32,60,3,3],['기병',65,180,28,23,84,1,2],['마법사',90,78,25,102,55,0,2]]
+const $=id=>document.getElementById(id)
+let units,fx,hp,gold,lineup,step,rate,mode,acc,last,since,frames,kills,wave
+const screenBtn=$('screenBtn'),root=document.documentElement
+function fullActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function syncScreen(){
+ screenBtn.textContent=fullActive()?'⛶ 축소':'⛶ 전체화면'
+ screenBtn.setAttribute('aria-pressed',String(fullActive()))
+ if(fullActive())$('screenHelp').hidden=true
+}
+function screenFailed(){
+ if(mode==='run'){freeze=true;refresh()}
+ $('screenHelp').hidden=false
+}
+$('dismissHelp').onclick=()=>{$('screenHelp').hidden=true}
+screenBtn.onclick=async()=>{
+ try{
+  if(fullActive())await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  else if(root.requestFullscreen)await root.requestFullscreen({navigationUI:'hide'})
+  else if(root.webkitRequestFullscreen)await root.webkitRequestFullscreen()
+  else screenFailed()
+ }catch{screenFailed()}
+ syncScreen()
+}
+for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,syncScreen)
+for(const evt of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(evt,screenFailed)
+let selling=false,noticeUntil=0
+const costs=[150,200,250,300,400],branches=['군사','방어','경제','마법','생산'],tints=['#ff9780','#91cfff','#ffd651','#e0a2ff','#96e695']
+const perks=[
+ ['병력 공격력 +5%','병력 공격력 총 +10%','병력 공격 속도 +15%'],
+ ['신규 병력 체력 +5%','신규 병력 체력 총 +15%','병력 받는 피해 −10%'],
+ ['매초 +1G','판매 환급률 85%','보유 100G당 공격력·출격 체력 +1% (최대 10%)'],
+ ['15% 마력 폭발 · 주 대상 150% + 주변 2명 각 25%','마력 폭발 확률 25%','필살기 +1회 · 사용 간격 30초'],
+ ['생산 슬롯 13칸','생산 슬롯 14칸','강화 후 3차례 출격마다 무작위 두 칸 추가 출격']]
+let tech,extra,ready,pick
+const total=s=>tech[s].reduce((a,b)=>a+b,0), cap=s=>12+Math.min(2,tech[s][4])
+const wealth=s=>tech[s][2]===3?Math.min(10,Math.floor(gold[s]/100))/100:0
+const power=s=>1+Math.min(2,tech[s][0])*.05+wealth(s)
+const refund=i=>Math.floor(types[i][1]*(tech[0][2]>=2?85:60)/100)
+function upgrade(s,i){
+ const cost=costs[total(s)]
+ if(cost===undefined||gold[s]<cost||!(tech[s][i]<3))return false
+ gold[s]-=cost
+ if(++tech[s][i]===3&&i===3)charges[s]++
+ return true
+}
+const choices=branches.map((name,i)=>{
+ let b=document.createElement('button');$('paths').appendChild(b)
+ b.onclick=()=>{pick=i;menu()};return b
+})
+const finalStats=[
+ '병력 공격력 +10% · 공격 속도 +15%',
+ '출격 체력 +15% · 받는 피해 −10% (전멸 제외)',
+ '초당 +1G · 판매 환급 85%<br>보유 100G당 공격력·출격 체력 +1% (최대 10%)',
+ '전 병종 마력 폭발 25% · 필살기 +1회 (간격 30초)<br>폭발 시 주 대상 150% · 주변 최대 2명 각 기본 공격력의 25%',
+ '14슬롯 · 달성 후 3차례 출격마다 무작위 두 칸 추가 출격']
+$('myCastle').onclick=()=>$('fort').onclick()
+$('guideBtn').onclick=()=>{
+ const n=total(0),left=costs.length-n
+ $('remaining').textContent='남은 강화 '+left+'회 · 연속 강화 기준'
+ $('finals').innerHTML=branches.map((name,i)=>{
+ const level=tech[0][i],need=3-level
+ const status=!need?'달성':need>left?'횟수 부족':need+'회 · '+costs.slice(n,n+need).reduce((a,b)=>a+b,0)+'G'
+ return '<tr><td style="color:'+tints[i]+'">'+name+' '+level+'/3</td><td>'+finalStats[i]+'</td><td>'+status+'</td></tr>'
+ }).join('')
+ $('shop').hidden=true;$('guide').hidden=false
+}
+$('guideBack').onclick=()=>{$('shop').hidden=false;$('guide').hidden=true}
+function menu(){
+ $('guideBack').onclick()
+ const n=total(0),cost=costs[n]
+ $('rank').textContent='본성 '+n+'/5 · '+gold[0]+'G · 취소 불가'
+ $('foe').textContent='적 본성　'+(branches.map((v,i)=>tech[1][i]?v+tech[1][i]:'').filter(Boolean).join(' · ')||'미강화')
+ choices.forEach((b,i)=>{
+ const l=tech[0][i];b.style.setProperty('--t',tints[i]);b.className=i===pick?'on':''
+ b.innerHTML='<strong>'+branches[i]+'　'+l+'/3</strong>'+(l===3||!cost?'최종 · '+(perks[i][l-1]||'미선택'):perks[i][l])
+ b.disabled=l===3||!cost
+ })
+ $('apply').disabled=pick<0||!cost||cost>gold[0]
+ $('apply').textContent=!cost?'강화 완료':(pick<0?'선택':branches[pick]+' 강화')+' '+cost+'G'
+}
+$('fort').onclick=()=>{if(mode!=='run')return;mode='forge';selling=false;pick=-1;$('forge').hidden=false;menu();hud()}
+$('back').onclick=()=>{$('forge').hidden=true;resume()}
+$('apply').onclick=()=>{if(mode==='forge'&&upgrade(0,pick)){say(branches[pick]+' '+tech[0][pick]+'단계 강화');$('back').onclick();draw()}}
+function strike(a,b,d){
+ const l=tech[a.s][3],burst=l&&rand()<(l===1?.15:.25)
+ hurt(b,d*(burst?1.5:1))
+ if(!burst)return
+ fx.push([b.x,b.y,0,0,9,9,0])
+ for(const u of units.filter(u=>u!==b&&u.s===b.s&&u.h>0&&dist2(u,b)<=1600).sort((u,v)=>dist2(u,b)-dist2(v,b)).slice(0,2))hurt(u,types[a.i][3]*(power(a.s)+a.craft)*.25)
+}
+function say(msg){$('notice').textContent=msg;noticeUntil=performance.now()+2200}
+function sell(i){
+ if(mode!=='run'||!selling||lineup[0].length<=1)return
+ const k=lineup[0].lastIndexOf(i)
+ if(k<0)return
+ lineup[0].splice(k,1);gold[0]+=refund(i);selling=false
+ say(types[i][0]+' 1칸 판매 +'+refund(i)+'G · 구매 가능');hud()
+}
+$('trade').onclick=()=>{if(mode!=='run')return;selling=!selling;if(selling)say('팔 병종 선택 · 1칸 '+(tech[0][2]>=2?85:60)+'% 환급 · 출격 병력 유지');else $('notice').textContent='';hud()}
+const cards=types.map((q,i)=>{let b=document.createElement('button');$('deck').appendChild(b);b.onclick=()=>selling?sell(i):buy(0,i);return b})
+function buy(s,i){if(mode!='run'||gold[s]<types[i][1]||lineup[s].length>=cap(s))return;gold[s]-=types[i][1];lineup[s].push(i);if(!s){if(lineup[0].length===cap(0))say('편성 완료 · 판매 후 새 병종 구매');hud()}}
+const REG=9000, GAP=420
+let timed=false, END=Infinity
+function selectRule(isTimed){
+ timed=isTimed
+ END=timed?10800:Infinity
+ $('timed').setAttribute('aria-pressed',String(timed))
+ $('unlimited').setAttribute('aria-pressed',String(!timed))
+ $('info').innerHTML=(timed?'5분에 체력 차이 420 미만이면 1분 연장 · 6분에도 420 미만이면 무승부':'시간제한 없이 상대 본성을 파괴하면 승리 · 체력 판정 없음')+
+ '<br>5분 이후 본성 피해 2배 · 8초마다 출격 · 초당 6G<br>⚡ 기본 전멸 1회 · 기본 환급 60% · 본성 강화 5회'
+ $('go').textContent=timed?'C · 전투 시작':'D · 전투 시작'
+ hud()
+}
+$('timed').onclick=()=>selectRule(true)
+$('unlimited').onclick=()=>selectRule(false)
+function lobby(){init();panel('성채 전투 · 1 vs AI','','전투 시작',start);$('rules').hidden=false;selectRule(timed)}
+
+const stages=[
+ {name:'초반',interval:15,income:3},
+ {name:'중반',interval:12,income:4},
+ {name:'총력전',interval:10,income:5},
+ {name:'연장',interval:8,income:6}
+]
+function stage(t){return stages[t<3600?0:t<7200?1:t<REG?2:3]}
+let due
+let gems,arts,recipe,subject
+const mixCost=150, formulas=[
+ ['적색 + 적색','공격 +8%',8,0],['적색 + 청색','공격·체력 +4%',4,4],['청색 + 청색','체력 +8%',0,8]]
+const bonus=(s,i,k)=>arts[s][i].reduce((n,r)=>n+formulas[r][k],0)
+const legal=(s,r)=>r>=0&&r<=2&&gems[s][0]>=2-r&&gems[s][1]>=r
+function transmute(s,i,r){
+ if(gold[s]<mixCost||!legal(s,r)||!lineup[s].includes(i)||arts[s][i].length>=2)return false
+ gold[s]-=mixCost;gems[s][0]-=2-r;gems[s][1]-=r;arts[s][i].push(r);return true
+}
+function craftAI(){
+ if(total(1)<5)return
+ const i=lineup[1].filter(t=>arts[1][t].length<2).sort((a,b)=>lineup[1].filter(x=>x===b).length-lineup[1].filter(x=>x===a).length)[0]
+ if(i===undefined)return
+ for(const r of (i===1||i===4?[0,1,2]:[2,1,0]))if(transmute(1,i,r))break
+}
+function labRow(id,list,choose){
+ return list.map((_,i)=>{const b=document.createElement('button');$(id).appendChild(b);b.onclick=()=>{choose(i);showLab()};return b})
+}
+const blends=labRow('recipes',formulas,i=>recipe=i),soldiers=labRow('subjects',types,i=>subject=i)
+$('how').onclick=()=>{
+ $('howRecipes').innerHTML=formulas.map(f=>'<span>'+f[0]+'<br><b>'+f[1]+'</b></span>').join('')
+ $('labShop').hidden=true;$('labHelp').hidden=false
+}
+$('helpBack').onclick=()=>{$('labShop').hidden=false;$('labHelp').hidden=true}
+const evolutions=[
+ [['광전사','체력이 최대치의 50% 이하일 때 공격 속도 +40%.'],['성기사','공격으로 준 피해의 15%만큼 자신의 체력을 회복해요.'],['방패기사','원거리 물리 공격으로 받는 피해 −35%.']],
+ [['저격수','사거리 +20%. 적 후방 병력을 우선 조준해요.'],['마궁수','4번째 공격마다 적을 관통하는 화살을 쏴요. 관통 대상 수는 미정이에요.'],['석궁병','가까이 접근한 적에게 피해 +30%. 적용 거리는 미정이에요.']],
+ [['투창병','중거리에서 창을 던져 공격해요. 사거리와 피해량은 미정이에요.'],['근위병','주변 아군 원거리 병력이 받는 피해 −10%. 보호 범위는 미정이에요.'],['중갑창병','적 기병에게 받는 피해 −40%.']],
+ [['돌격기사','첫 돌격 피해 +80%.'],['유격기병','이동 속도 +20%. 측면으로 우회해 후방을 노려요.'],['중갑기병','마법 피해를 40% 줄여요.']],
+ [['화염술사','공격 대상에게 3초 동안 화상 피해를 줘요. 초당 피해량은 미정이에요.'],['전격술사','주변 적에게 번개가 옮겨 가요. 연쇄 횟수와 피해량은 미정이에요.'],['냉기술사','혹한 · 2초간 공격 속도 −15%, 이동 속도 −10%. 중첩 없이 다시 맞으면 시간만 갱신돼요.']]]
+let bookIndex=0
+const bookTabs=types.map((q,i)=>{const b=document.createElement('button');b.textContent=q[0];b.onclick=()=>showBook(i);$('bookTabs').appendChild(b);return b})
+function showBook(i){
+ bookIndex=i
+ const q=types[i],used=arts[0][i],blue=used.reduce((a,b)=>a+b,0)
+ const path=n=>n<2?0:n===2?1:2
+ const preview=mode==='alchemy'&&subject===i&&recipe>=0&&used.length===1
+ const chosen=used.length===2?path(blue):preview?path(blue+recipe):-1
+ bookTabs.forEach((b,j)=>b.className=i===j?'on':'')
+ $('bookStats').textContent='기본 체력 '+q[2]+' · 공격력 '+q[3]+'　|　현재 연성 '+used.length+'/2 · 공격 +'+bonus(0,i,2)+'% · 체력 +'+bonus(0,i,3)+'%'
+ $('forecast').textContent='연성 2회에 쓴 재료 4개 기준'+(chosen>=0?'　·　'+(preview?'선택한 조합으로 연성 시 ':'사용한 재료 기준 ')+evolutions[i][chosen][0]:used.length?'　·　첫 연성 '+formulas[used[0]][0]:'')
+ $('entries').innerHTML=evolutions[i].map(([name,skill],j)=>'<div class="'+(chosen===j?'forecast':'')+'" style="--ink:'+['#ffa493','#dfb2ff','#91ceff'][j]+'"><strong>'+name+'</strong><small>'+['공격형 · 적색 3~4개','혼합형 · 적색 2 + 청색 2','방어형 · 청색 3~4개'][j]+'</small>'+skill+'</div>').join('')
+ $('book').hidden=false
+}
+$('openBook').onclick=()=>showBook(bookIndex)
+$('labBook').onclick=()=>showBook(subject>=0?subject:bookIndex)
+$('closeBook').onclick=()=>{$('book').hidden=true}
+function showLab(){
+ $('helpBack').onclick()
+ $('stock').innerHTML='<span style="color:#ff948b">◆ 적색 '+gems[0][0]+'</span>　<span style="color:#8cdcff">◆ 청색 '+gems[0][1]+'</span>　'+gold[0]+'G'
+ $('drop').textContent='3차 출격부터 매 3차마다 양쪽에 같은 무작위 재료 2개 · 다음 '+(wave-wave%3+3)+'차'
+ blends.forEach((b,r)=>{b.innerHTML=formulas[r][0]+'<br>'+formulas[r][1];b.disabled=!legal(0,r);b.className=recipe===r?'on':''})
+ soldiers.forEach((b,i)=>{b.innerHTML=types[i][0]+' '+arts[0][i].length+'/2<br>공 '+bonus(0,i,2)+'% 체 '+bonus(0,i,3)+'%';b.disabled=!lineup[0].includes(i)||arts[0][i].length>=2;b.className=subject===i?'on':''})
+ $('preview').textContent=recipe<0?'재료 2개 필요':subject<0?'편성한 병종 선택':types[subject][0]+' · 다음 출격부터 '+formulas[recipe][1]
+ $('mix').disabled=subject<0||recipe<0||gold[0]<mixCost
+}
+$('labBtn').onclick=()=>{if(mode!=='run')return;mode='alchemy';selling=false;recipe=formulas.findIndex((_,r)=>legal(0,r));subject=-1;$('lab').hidden=false;showLab()}
+$('leave').onclick=()=>{$('lab').hidden=true;resume()}
+$('mix').onclick=()=>{if(mode==='alchemy'&&transmute(0,subject,recipe)){say(types[subject][0]+' 연성 · 다음 출격부터 '+formulas[recipe][1]);$('leave').onclick()}}
+function waveStart(){
+due=step+stage(step).interval*30
+$('scout').textContent='적 출격 슬롯　'+types.map((q,i)=>q[0]+' '+lineup[1].filter(j=>j===i).length).join(' · ')
+
+wave++
+if(wave%3===0){
+ for(let j=0;j<2;j++){const color=Math.random()<.5?0:1;for(const bag of gems)bag[color]++}
+ if(wave===3)say('재료 2개 획득 · 하단 연성 버튼')
+}
+craftAI()
+for(let s=0;s<2;s++){
+// Frontline and ranged reserves use separate ranks.
+let count=[0,0,0],pikes=0
+const guards=Math.min(2,lineup[s].filter(i=>i===2).length)
+const escort=lineup[s].some(i=>i===1||i===4)
+let roster=lineup[s].slice()
+if(tech[s][4]===3&&++extra[s]%3===0){
+ const pool=roster.slice()
+ for(let n=0;n<2&&pool.length;n++)roster.push(pool.splice(Math.floor(rand()*pool.length),1)[0])
+ if(!s)say('생산 지원 · 추가 출격')
+}
+for(let i of roster)for(let j=0;j<types[i][7];j++){
+let rear=i===3?2:+(i===1||i===4),k=count[rear]++,rank=Math.floor(k/11)
+const flank=i===3,protect=i===2&&escort&&pikes++<guards
+let x=protect?128:flank?137-Math.floor(k/4)*19:(rear?112:172)-rank*20
+const maxH=types[i][2]*(1+[0,.05,.15,.15][tech[s][1]]+wealth(s)+bonus(s,i,3)/100);units.push({maxH,craft:bonus(s,i,2)/100,s,i,x:s?960-x:x,y:protect?((guards===1?wave%2:pikes===1)?60:300):flank?180+(k%2?1:-1)*(133-(Math.floor(k/2)%2)*19):180+([0,-1,1,-2,2,-3,3,-4,4,-5,5][k%11])*23,
+ escort:protect,wing:protect?((guards===1?wave%2:pikes===1)?60:300):0,spawn:step,h:maxH,cd:0,hit:0,swing:0,dir:1-2*s,side:k%2?1:-1})}}
+}
+// Reuse grid buckets for nearby target search and contact resolution.
+const cell=40,grid=Array.from({length:240},()=>[])
+function rebuild(){
+ for(let bucket of grid)bucket.length=0
+ for(let a of units)grid[Math.floor(a.y/cell)*24+Math.floor(a.x/cell)].push(a)
+}
+function around(a,r,visit){
+ const x0=Math.max(0,Math.floor((a.x-r)/cell)),x1=Math.min(23,Math.floor((a.x+r)/cell))
+ const y0=Math.max(0,Math.floor((a.y-r)/cell)),y1=Math.min(9,Math.floor((a.y+r)/cell))
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)for(let u of grid[y*24+x])if(u!==a&&u.h>0)visit(u)
+}
+function spaceRanks(){
+ rebuild()
+ for(let a of units){
+ let px=0,py=0
+ around(a,22,u=>{
+ let dx=a.x-u.x,dy=a.y-u.y,d=dx*dx+dy*dy
+ if(a.i===3&&!a.charged&&u.i===2&&u.s!==a.s&&u.pin&&u.pin!==a) return
+ let gap=a.s===u.s?18:16
+ if(d>=gap*gap)return
+ if(!d){dy=a.side;dx=a.dir;d=2}
+ let force=.47*(gap/Math.sqrt(d)-1)
+ px+=dx*force;py+=dy*force
+ })
+ a.px=px;a.py=py
+ }
+ for(let a of units){
+ a.x=Math.min(884,Math.max(76,a.x+Math.min(5,Math.max(-5,a.px))))
+ a.y=Math.min(316,Math.max(44,a.y+Math.min(5,Math.max(-5,a.py))))
+ }
+}
+let collecting=false
+function hurt(a,d,wipe=false){
+if(collecting&&!wipe){a.pending=(a.pending||0)+d;return}
+if(!wipe&&tech[a.s][1]===3)d*=.9;if(a.h<=0)return;a.h-=d;a.hit=4
+if(a.h<=0){kills[1-a.s]++;fx.push([a.x,a.y,0,0,10,10])}}
+const dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2
+// One cast per side. No changes to production, castle health or economy.
+let flashUntil=0,charges,pressure,castTime
+function cast(side){
+ if(mode!=='run'||!charges[side]||step<ready[side])return false
+ const targets=units.filter(u=>u.s!==side&&u.h>0)
+ if(!targets.length)return false
+ charges[side]--;ready[side]=step+900;if(side)castTime=time()
+ for(const u of targets)hurt(u,u.h,true)
+ units=units.filter(u=>u.h>0)
+ for(const u of units){u.pin=null;u.blocker=null}
+ pressure=0
+ if(side){
+  $('alertUlt').textContent='⚡ 적 필살기 발동 · 아군 '+targets.length+'명 제거'
+  flashUntil=performance.now()+3000
+ }else say('아군 필살기 · 적군 '+targets.length+'명 제거')
+ hud()
+ return true
+}
+$('ult').onclick=()=>{if(cast(0))draw()}
+// AI reacts to a sustained siege or an imminent defeat.
+function defendCastle(){
+ if(!charges[1])return
+ let pushed=0,near=0,foes=0,allies=0,threat=0
+ for(const u of units){
+  if(u.s===1){allies++;continue}
+  foes++
+  if(u.x>525)pushed++
+  if(u.x<=705)continue
+  near++
+  // Approximate two seconds of potential castle damage, including approach.
+  const q=types[u.i],dist=Math.hypot(885-u.x,Math.max(132-u.y,u.y-238,0))
+  const ready=Math.max(u.cd,0,(dist-q[4])*30/q[5])
+  if(ready<60)threat+=q[3]*Math.ceil((60-ready)/[21,28,24,26,36][u.i])
+ }
+ const emergency=near>0&&(hp[1]<=210||threat>=hp[1])
+ const siege=near>=6&&(foes>=allies+2||hp[1]<=2940)
+ const rally=step>=5400&&hp[1]<=hp[0]&&pushed>=6&&foes>=allies
+ const closing=timed&&step>=8550&&hp[1]<=hp[0]&&foes>=8&&pushed>=4
+ const waitWave=due-step<=(step<2700?30:90)&&due<END&&threat*2<hp[1]
+ pressure=(siege||closing||rally)?pressure+1:0
+ if(emergency||(step>=900&&pressure>=24&&!waitWave))cast(1)
+}
+let doctrine,swapAfter
+function armyPlan(){
+ const count=i=>lineup[0].filter(x=>x===i).length
+ const pikes=count(3)>=3?2:count(3)?1:0
+ const raid=count(2)===0&&count(1)+count(4)>=3
+ const close=count(0)+count(2)>=5
+ let order=[
+ [0,4,0,1,4,0,4,0,4,0,4,4,0,4],
+ [1,0,1,4,0,1,0,4,1,0,4,0,1,4],
+ [0,1,0,4,0,4,1,0,4,0,4,0,1,4]
+ ][doctrine].slice()
+ if(count(4)>=4&&doctrine===0)order=[0,4,0,4,4,0,4,0,4,0,4,0,4,0]
+ else if(count(4)>=4&&doctrine===2)order=[0,4,0,4,0,4,0,4,0,4,0,4,0,4]
+ else if(close){order[3]=4;order[6]=4}
+ if(raid)for(const k of [3,5,7,9])order[k]=3
+ else if(count(2)===1&&count(1)>=4&&doctrine===2)for(const k of [4,6,8])order[k]=3
+ if(pikes)order[2]=2
+ if(pikes===2)order[5]=2
+ return order.slice(0,cap(1))
+}
+function recruit(){
+ const surplus=lineup[1].slice()
+ const needs=armyPlan().filter(i=>{
+  const k=surplus.indexOf(i)
+  if(k<0)return true
+  surplus.splice(k,1);return false
+ })
+ if(!needs.length)return
+ const target=needs[0]
+ if(lineup[1].length<cap(1)){buy(1,target);return}
+ if(wave<swapAfter||!surplus.length)return
+ const old=surplus[0],cash=Math.floor(types[old][1]*(tech[1][2]>=2?85:60)/100)
+ if(gold[1]+cash<types[target][1])return
+ lineup[1].splice(lineup[1].lastIndexOf(old),1);gold[1]+=cash
+ buy(1,target);swapAfter=wave+3
+}
+function deploy(){
+recruit()
+if(lineup[1].length>=cap(1)){
+ const plan=lineup[0].filter(v=>v===2||v===0).length>=6?[3,3,3,0,1]:lineup[0].filter(v=>v===1).length>=4?[4,4,4,1,1]:[2,0,0,0,1]
+ const branch=plan.slice(total(1)).find(v=>tech[1][v]<3)
+ if(branch!==undefined)upgrade(1,branch)
+}
+waveStart()}
+function tick(){
+if(mode!='run')return
+step++
+if(step%30===0){const inc=stage(step-1).income;for(let s=0;s<2;s++)gold[s]+=inc+Number(tech[s][2]>0)}
+if(step%30===0)for(let s=0;s<2;s++){let b=units.find(a=>a.s!==s&&Math.abs(a.x-(s?885:75))<95);if(b)hurt(b,55)}
+if(step===3600||step===7200)say(stage(step).name+(step===7200?(timed?' · 체력 차이 420 미만 시 연장':' · 5분부터 무제한 결전'):'')+' · '+stage(step).interval+'초마다 출격 · 초당 '+stage(step).income+'G')
+if(step===due&&step<END&&step!==REG)deploy()
+fx=fx.filter(p=>--p[4]>0)
+rebuild()
+
+// One spear can pin only one rider until separation or death.
+for(const p of units)if(p.pin&&(p.pin.h<=0||dist2(p,p.pin)>48**2))p.pin=null
+const raids=[[false,false],[false,false]]
+for(const u of units)if(u.i===3&&!u.charged&&!u.blocker&&u.h>0)raids[1-u.s][+(u.side>0)]=true
+const backs=[[],[]]
+for(const u of units)if(u.i===1||u.i===4)backs[u.s].push(u)
+// Resolve both sides against one snapshot, then commit moves and damage together.
+collecting=true
+for(let a of units){
+if(a.h<=0)continue
+a.hit--;a.cd-=tech[a.s][0]===3?1.15:1;a.swing--
+let q=types[a.i],enemy=1-a.s,dx=(enemy?885:75)-a.x,dy=Math.min(238,Math.max(132,a.y))-a.y
+let d=dx*dx+dy*dy,b=null,best=Math.min(d,155**2)
+// Choose a new flank route from the living back line on every wave.
+const dir=1-2*a.s
+// Spear reach cancels the charge even if a different target is closer.
+let opening=false,guard=null,guardD=Infinity
+around(a,160,u=>{
+ if(u.s===enemy&&u.h>0){const r=dist2(a,u)
+ if(a.i===3&&!a.charged&&backs[enemy].length&&u.i===2&&u.pin&&u.pin!==a){if(r<60**2)opening=true;return}
+ if(a.i===2&&a.pin&&u.i===3&&u!==a.pin&&dist2(a,a.pin)<=32**2)return
+ if(((a.i===3&&!a.charged&&u.i===2)||(a.i===2&&u.i===3))&&r<=types[2][4]**2&&r<guardD){guard=u;guardD=r}
+ if(r<best){best=r;b=u}}
+})
+if(guard){
+ if(a.i===3){a.blocker=guard;guard.pin=a}
+ else {b=guard;best=guardD;if(!a.pin)a.pin=b;if(!b.charged&&a.pin===b)b.blocker=a}
+}
+if(a.blocker&&(a.blocker.h<=0||dist2(a,a.blocker)>48**2||a.charged))a.blocker=null
+if(a.blocker){b=a.blocker;best=dist2(a,b)}
+const scout=a.i===3&&!a.charged&&!a.blocker
+// Two outer guards hold the flanks while their ranged rank advances.
+let cover=false,holdingWing=false
+if(a.escort&&!guard&&backs[a.s].length&&best>32**2){
+ let horse=null,near=160**2
+ around(a,160,u=>{
+  if(u.s!==a.s&&u.i===3&&Math.abs(u.y-a.y)<85&&dist2(a,u)<near){horse=u;near=dist2(a,u)}
+ })
+ if(horse){b=horse;best=near}
+ else if(Math.abs(dx)>155){
+  // A guard without cavalry to intercept stays with its ranged line.
+  let lead=Infinity
+  for(const u of backs[a.s])if(u.h>0)lead=Math.min(lead,(a.x-u.x)*dir)
+  if(raids[a.s][+(a.wing>180)]&&Number.isFinite(lead)){
+   // Stay one interception radius ahead of the exposed archers until the rider commits.
+   b=null;cover=true;holdingWing=true;dx=dir*(57-lead);dy=a.wing-a.y;d=dx*dx+dy*dy
+   if(d<=9**2)continue
+  }
+  else if(lead<74&&!a.joined){b=null;cover=true;dy=0;d=dx*dx}
+  else {
+   a.joined=true
+   if(!b){
+    cover=true
+    dx=dir*Math.max(-48,Math.min(48,60-lead))
+    dy=180-a.y;d=dx*dx+dy*dy
+    if(d<=q[4]*q[4])continue
+   }
+  }
+ }
+}
+let wingRun=false
+if(scout){
+ const wing=a.side<0?47:313
+ let target=null,score=Infinity
+ for(const u of backs[enemy]){
+  if(u.h<=0||(u.x-a.x)*dir < -48)continue
+  const cost=Math.abs(u.x-a.x)+Math.abs(u.y-wing)*.7
+  if(cost<score){score=cost;target=u}
+ }
+ if(target){
+  const lead=(target.x-a.x)*dir
+  if(!b||best>23**2||b.i===1||b.i===4){
+   if(!opening&&lead>42&&Math.abs(target.y-wing)>32){
+    b=null;wingRun=true;dx=dir*Math.min(70,lead);dy=wing-a.y;d=dx*dx+dy*dy
+   }else if(!b||best>23**2){b=target;best=dist2(a,target)}
+  }
+ }
+}
+if(b){dx=b.x-a.x;dy=b.y-a.y;d=best}
+d=Math.sqrt(d)
+if(holdingWing||d>q[4]){
+ let speed=q[5]*dt*(scout&&b&&(b.i===1||b.i===4)?1.4:1);if(a.i===3&&step-a.spawn<38)speed*=.25
+ let vx=dx/d,vy=dy/d
+ if(!cover&&!wingRun&&!b&&Math.abs(dx)>165){vx=1-2*a.s;vy=0}
+ // Slide around a blocked ally instead of pushing straight through.
+ if(!cover&&!a.blocker&&!wingRun&&q[4]<60&&a.px*vx+a.py*vy<-.65){
+ let sign=a.y<80?1:a.y>280?-1:a.side
+ vy=vy*.35+.85*sign;vx*=.55
+ }
+ a.moveX=vx*speed;a.moveY=vy*speed
+}else if(a.cd<=0){
+a.swing=6;a.dir=dx>=0?1:-1
+a.cd=(tech[a.s][0]===3&&a.cd> -1.15?a.cd:0)+[21,28,24,26,36][a.i];fx.push([a.x,a.y,dx,dy,6,6,a.i])
+if(b){
+let impact=a.i===3&&!a.charged&&b.i!==2?16:0
+a.charged=true
+strike(a,b,(power(a.s)+a.craft)*(q[3]*(q[6]===b.i?(a.i===4?1.6:a.i===1?2.1:1.8):1)+impact))
+if(a.i===4){
+ const nearby=units.filter(u=>u!==b&&u.h>0&&u.s===enemy&&dist2(u,b)<32**2)
+ nearby.sort((x,y)=>dist2(x,b)-dist2(y,b))
+ for(const u of nearby.slice(0,3))hurt(u,12*(power(a.s)+a.craft))
+}}
+else hp[enemy]=Math.max(0,hp[enemy]-Math.round(q[3]*(power(a.s)+a.craft))*(step>REG?2:1))}}
+collecting=false
+for(const a of units){
+ if(a.moveX||a.moveY){a.x+=a.moveX;a.y+=a.moveY;a.moveX=a.moveY=0}
+ if(a.pending){hurt(a,a.pending);a.pending=0}
+}
+units=units.filter(a=>a.h>0)
+spaceRanks()
+const gap=Math.abs(hp[0]-hp[1]),destroyed=!hp[0]||!hp[1]
+if(destroyed||step>=END||(timed&&step===REG&&gap>=GAP)){
+ mode='end'
+ const result=hp[0]===hp[1]||(!destroyed&&gap<GAP)?'무승부':hp[0]>hp[1]?'승리!':'패배'
+ const reason=destroyed?'본성 파괴':(step===REG?'정규전':'연장전')+' · 체력 차이 '+gap+' / 판정 기준 '+GAP
+ panel(result,reason+'<br>'+time()+' · 적 처치 '+kills[0]+' · 아군 손실 '+kills[1]+'<br>남은 본성 체력　'+hp.join(' / '),'다음 판 선택',lobby)
+ return
+}
+if(step===REG){deploy();say(timed?'연장전 60초 · 본성 피해 2배 · 420점 차 미만 무승부':'무제한 결전 · 본성 피해 2배 · 본성 파괴까지 계속')}
+defendCastle()
+}
+let art=1,scale=1.2,ice=false,showcase=true,freeze=false,clock=0
+const ink='#1c1b34',white='#fffbe7',brass='#ffc550',silver='#b9d4ef',dark='#58607c',wood='#8d4522',fur='#c27035'
+const sprites=new Map()
+function sprite(i,s,e,r,pose){
+ const key=[i,s,e,r,pose].join()
+ if(sprites.has(key))return sprites.get(key)
+ const tile=document.createElement('canvas');tile.width=48;tile.height=36
+ const p=tile.getContext('2d'),team=s?'#ec3343':'#2360fa',shade=s?'#9c1531':'#18368e',lite=s?'#ff9782':'#69c9ff',cold=i===5,mage=i>=4,horse=i===3
+ const dot=(x,y,w,h,c)=>{p.fillStyle=c;p.fillRect(24+(r===1?x:-x-w),y+26,w,h)}
+ const rect=(x,y,w,h,c)=>{dot(x-1,y-1,w+2,h+2,ink);dot(x,y,w,h,c)}
+ const line=(x,y,X,Y,c,n=1)=>{let l=Math.max(1,Math.abs(X-x),Math.abs(Y-y));for(let j=0;j<=l;j++)dot(Math.round(x+(X-x)*j/l),Math.round(y+(Y-y)*j/l),n,n,c)}
+ const rod=(x,y,X,Y,c)=>{line(x-1,y-1,X-1,Y-1,ink,3);line(x,y,X,Y,c)}
+ const hit=pose===2,walk=pose===1?1:0
+ if(horse){
+ for(const x of [-7,-4,4,7])rod(x,0,x+((x%2)?1:-1)*(1+walk*2),5,wood)
+ rod(-8,-3,-13,1,ink);rect(-9,-4,18,6,fur);rect(6,-9,5,8,wood);rect(8,-9,6,4,fur);dot(9,-11,2,2,ink);dot(11,-8,1,1,white);dot(12,-6,2,2,brass);rect(-6,-4,10,6,team);dot(-6,1,10,1,brass)
+ }else for(const x of [-3,1])rect(x+(x<0?-walk:walk),2,3,3,wood)
+ const h=horse?-5:0,top=h-(e?9:10),w=e?4:6
+ if(e){for(let j=0;j<10;j++)dot(-5-Math.floor(j*.52),h-6+j,6,1,j===9?brass:j<6?team:shade)}
+ rect(-4,h-6,9,horse?5:9,team);dot(-4,h-5,2,6,lite);dot(-4,h,9,1,brass)
+ if(mage){
+ for(let j=0;j<8;j++){let k=3+Math.floor(j/2);dot(-k-1,j-3,2*k+2,1,ink);dot(-k,j-3,2*k,1,cold?'#bcfaff':'#7735ad');dot(-2,j-3,4,1,team)}
+ dot(-6,4,12,1,cold?white:brass)
+ }
+ rect(-w,top-3,w*2,7,'#ffce95');dot(2,top,1,2,ink)
+ if(mage){
+ const cap=cold?'#38ceff':'#7733b5'
+ if(cold){for(const k of [-4,0,4]){rod(k,top-2,k*2,top-(k?7:10),'#78f4ff');dot(k*2,top-(k?7:10),2,2,white)}rect(-w,top-3,w*2,3,cap);dot(-w,top,3,5,white)}
+ else{for(let j=0;j<8;j++){dot(-7,top-9+j,j*2+2,1,ink);dot(-6,top-9+j,j*2,1,cap)}rect(-w-2,top-2,w*2+4,2,cap);dot(-w,top-3,w*2,1,brass)}
+ let x=hit?11:8;rod(6,3,x,-10,wood);rect(x-2,-13,5,5,cold?'#31ccff':'#da5dff');dot(x-1,-13,2,2,white)
+ if(cold){line(x-4,-11,x+4,-11,white);line(x,-15,x,-7,white)}
+ }else if(i===1){
+ rect(-w-1,top-4,w*2+1,4,'#286235');dot(-w,top-4,w*2,2,'#87ba44');rect(-w-1,top,3,5,'#305837');rod(-w,top-4,-w-4,top,'#79a43d')
+ const x=hit?11:9
+ rod(x-3,-12,x,-7,wood);rod(x,-7,x,0,wood);rod(x,0,x-3,4,wood);line(x-3,-12,x-3,4,white);rod(2,-4,x+3,-4,brass);dot(x+3,-5,2,3,white)
+ }else{
+ rect(-w,top-4,w*2,5,i===2?brass:silver);dot(-w,top-3,w*2,1,white);dot(-w,top,3,4,dark);dot(0,top,w,1,ink)
+ if(i!==2){rect(-4,top-7,5,2,team);dot(-6,top-6,3,3,lite)}
+ if(!i){
+ rect(-6,-5,8,8,team);dot(-6,-5,8,1,brass);dot(-3,-4,2,6,white);dot(-5,-2,6,1,white)
+ let x=hit?17:10,y=hit?-4:e?-19:-15;rod(5,-2,x,y,silver);line(6,-2,x+1,y,white);dot(4,-6,6,2,brass)
+ }else{
+ const y=hit?-4:horse?-12:-13
+ rod(-5,h+1,16,y,wood);rod(14,y+1,19,y-1,silver);dot(17,y-1,3,1,white)
+ if(e||horse)for(let j=0;j<5;j++)dot(10,y+3+j,5-j,1,team)
+ }
+ }
+ if(e&&!mage){if(i!==1){rod(-4,top-7,-10,top-5,team);dot(-9,top-7,4,1,lite);dot(0,top+2,4,2,dark)}else{dot(-7,top-3,3,6,'#314634');rod(-6,0,-9,-10,wood);dot(-10,-12,3,2,white)};dot(-4,h-5,4,3,silver);dot(-4,h-5,4,1,white);dot(-1,h-2,2,2,brass)}
+ if(!e){dot(-2,top+1,1,2,ink);dot(-4,h-3,7,2,team)}
+ sprites.set(key,tile);return tile
+}
+function paint(i,s,e,r,x,y,size,pose){
+ const z=size*(i===3?.84:1)
+ box(x-8*size,y+5*size,16*size,3*size,'#4a7532')
+ g.drawImage(sprite(i,s,e,r,pose),Math.round(x-24*z),Math.round(y-26*z),Math.round(48*z),Math.round(36*z))
+}
+function gallery(){
+ g.drawImage(bg,0,0)
+ for(let row=0;row<2;row++){
+ const y=111+row*142
+ box(93,y-88,774,119,row?'#173538':'#1b3246')
+ g.font='bold 20px system-ui';g.fillStyle='#ffdc6c';g.fillText(row?'E':'A',109,y-26)
+ for(let i=0;i<5;i++){
+ let x=197+i*149
+ paint(i===4&&ice?5:i,0,row,1,x-17,y-5,scale*2.25,Math.floor(clock/13)%3)
+ paint(i===4&&ice?5:i,1,row,-1,x+46,y-6,scale,0)
+ g.font='bold 14px system-ui';g.fillStyle=white;g.textAlign='center';g.fillText(i===4&&ice?'냉기술사':types[i][0],x,y+23);g.textAlign='left'
+ }}
+ g.font='bold 16px system-ui';g.fillStyle=white;box(195,303,570,35,'#162939');g.textAlign='center';g.fillText('파랑은 확대 보기   ·   빨강은 전투 크기   ·   아래에서 모의전 선택',480,326);g.textAlign='left'
+}
+function renderUnits(){
+ for(const a of units){
+ const r=a.swing>0?a.dir:1-2*a.s,x=a.x+(a.swing>0?2*r:0),y=a.y
+ paint(a.i===4&&ice?5:a.i,a.s,art,r,x,y,scale,a.swing>0?2:Math.floor((step+a.spawn)/6)%2)
+ if(a.hit>0)box(x-2,y-9,4,3,white)
+ if(a.i===3&&a.blocker&&!a.charged)box(x-5,y-20,10,2,brass)
+ if(a.h<a.maxH)box(x-6,y-23,12*a.h/a.maxH,2,brass)
+ }
+}
+function draw(){
+g.drawImage(bg,0,0)
+tech.forEach((row,s)=>row.forEach((l,i)=>{if(!l)return
+ const x=(s?914:46)+(i-2)*14
+ box(x-1,155,12,16+l*5,'#392c40');box(x,156,10,14+l*5,tints[i])
+ for(let k=0;k<l;k++)box(x+2,160+5*k,6,2,'#392c40')
+}))
+renderUnits()
+for(let [x,y,dx,dy,l,m,i] of fx){
+let f=1-l/m;if(m===9){for(let k=0;k<12;k++){let t=k*Math.PI/6;box(x+Math.cos(t)*40*f,y+Math.sin(t)*40*f,5,5,k%2?'#aa37ff':'#ffcaff')}box(x-3,y-3,7,7,'#fff')}else if(m===10){g.globalAlpha=1-f;box(x-6,y+f*9,12,5,'#463951');for(let j=0;j<6;j++)box(x+Math.cos(j)*f*16,y+Math.sin(j)*f*15-8*f,4,4,j%2?'#fff':'#ffd560');g.globalAlpha=1}
+else if(i===4&&ice){box(x+dx*f-3,y+dy*f-3,6,6,'#7ceaff');for(let j=0;j<6;j++)box(x+dx*f+Math.cos(j*1.047)*f*13,y+dy*f+Math.sin(j*1.047)*f*13,3,3,j%2?white:'#41baff')}
+else if(i===1||i===4){box(x+dx*f-3,y+dy*f,8,3,i===4?'#ea8bff':'#fff9ad')}
+else for(let j=-2;j<=2;j++)box(x+dx+j*2,y+dy+j*(2-f*4),3,3,'#fff2a0')}
+}
+function time(){return Math.floor(step/1800)+':'+String(Math.floor(step/30)%60).padStart(2,'0')}
+function hud(){
+ $('labBtn').disabled=mode!=='run'
+ const stock=gems[0][0]+gems[0][1]
+ $('labBtn').innerHTML='연성<br>◆ '+stock
+ $('labBtn').className=stock>=2&&gold[0]>=mixCost&&lineup[0].some(i=>arts[0][i].length<2)?'lit':''
+ $('fort').disabled=mode!=='run'
+ const cost=costs[total(0)]
+ $('fort').innerHTML='본성 ↑<br>'+(cost?cost+'G':'완료')
+ $('fort').className=gold[0]>=cost?'on':''
+ $('fort').style.color=gold[0]>=cost?'#142639':'#fc0'
+let count=units.filter(a=>!a.s).length
+$('ult').disabled=mode!=='run'||!charges[0]||step<ready[0]||units.length===count
+$('ult').textContent=charges[0]?(step<ready[0]?'⚡ '+Math.ceil((ready[0]-step)/30)+'초':'⚡ 적 전멸 '+charges[0]+'회'):'⚡ 사용 완료'
+$('enemyUlt').textContent=(charges[1]?'적 필살기 '+charges[1]+'회':'적 필살기 사용 '+castTime)
+$('blue').textContent='◆ '+hp[0]+' · '+count+'명';$('red').textContent=(units.length-count)+'명 · '+hp[1]+' ◆'
+$('timer').textContent=time()+(step>=REG&&mode!=='end'?(timed?' 연장×2':' 결전×2'):'');$('cash').innerHTML=gold[0]+' G<br>'+lineup[0].length+'/'+cap(0)
+$('nextWave').textContent=mode==='end'?'전투 종료':(timed?'C ':'D ')+(timed&&step>=7200?stage(step).name+' '+Math.abs(hp[0]-hp[1])+'/420':(!timed&&step>=REG?'결전':stage(step).name)+' · '+wave+'차')+' · '+(due>=END?'마지막 출격':'다음 '+Math.ceil((due-step)/30)+'초')
+$('trade').className=selling?'on':''
+$('trade').textContent=selling?'판매 취소':'판매'
+$('trade').disabled=mode!=='run'||lineup[0].length<=1
+$('deck').className=selling?'sell':''
+$('tip').textContent='검사 → 창병 → 기병 → 궁수 → 검사　|　마법사 주변 3명'
+cards.forEach((b,i)=>{
+ const count=lineup[0].filter(j=>j===i).length
+ const label=types[i][0]+' ×'+count+'<br><b>'+(selling?'+'+refund(i):types[i][1])+' G</b>'
+ if(b.cached!==label){b.innerHTML=label;b.cached=label}
+ b.disabled=mode!=='run'||(selling?count===0||lineup[0].length<=1:gold[0]<types[i][1]||lineup[0].length>=cap(0))
+})
+$('speed').textContent=rate+'×';$('hold').disabled=mode!=='run';$('retry').disabled=mode==='intro'
+}
+function compareBases(){
+ if(!['run','pause','end'].includes(mode))return
+ if(mode==='run')mode='inspect'
+ $('reportStatus').textContent=mode==='end'?'최종 결과':'전투 일시정지'
+ const effects=[
+ ['공격력 +5%','공격력 +10%','공격력 +10% · 공속 +15%'],
+ ['출격 체력 +5%','출격 체력 +15%','출격 체력 +15% · 받는 피해 −10%'],
+ ['초당 +1G','초당 +1G · 환급 85%','초당 +1G · 환급 85% · 보유금 비례 강화'],
+ ['전 병종 마력 폭발 15%','전 병종 마력 폭발 25%','전 병종 마력 폭발 25% · 필살기 +1회'],
+ ['13슬롯','14슬롯','14슬롯 · 3차례마다 2칸 추가 출격']]
+ $('compare').innerHTML='<tr><th>계열</th><th style="color:#91cfff">나 '+total(0)+'/5</th><th style="color:#ff9988">적 '+total(1)+'/5</th><th>적 본성 효과</th></tr>'+branches.map((name,i)=>'<tr><td style="color:'+tints[i]+'">'+name+'</td>'+tech.map(row=>'<td>'+(row[i]?'Lv.'+row[i]:'—')+'</td>').join('')+'<td>'+(effects[i][tech[1][i]-1]||'—')+'</td></tr>').join('')
+ $('craftLog').innerHTML=arts.map((row,s)=>(s?'적':'나')+' 연성　'+(row.map((v,i)=>v.length?types[i][0]+' '+v.length:'').filter(Boolean).join(' · ')||'없음')).join('<br>')
+ $('returnGame').textContent=mode==='inspect'?'전투 계속':'돌아가기'
+ $('report').hidden=false
+}
+$('inspect').onclick=$('review').onclick=compareBases
+$('returnGame').onclick=()=>{$('report').hidden=true;if(mode==='inspect')resume()}
+$('unitRows').innerHTML=types.map((q,i)=>'<tr><td>'+q[0]+'</td><td>'+q[1]+'G</td><td>'+q[7]+'명</td><td>'+['전방에서 창병 상대','멀리서 검사 공격','측면 호위와 기병 차단','후방 침투로 궁수 공격','밀집한 적에게 범위 공격'][i]+'</td></tr>').join('')
+$('readMe').onclick=()=>{$('manual').hidden=false}
+$('manualBack').onclick=()=>{$('manual').hidden=true}
+function panel(t,msg,label,fn){$('openBook').hidden=mode!=='intro';$('readMe').hidden=mode!=='intro';$('review').hidden=mode!=='end'&&mode!=='pause';$('rules').hidden=true;$('veil').hidden=false;$('title').textContent=t;$('info').innerHTML=msg;$('go').textContent=label;$('go').onclick=fn}
+function init(){doctrine=Math.floor(Math.random()*3);swapAfter=0;gems=[[0,0],[0,0]];arts=[0,1].map(()=>types.map(()=>[]));$('lab').hidden=true;$('forge').hidden=true;tech=[[0,0,0,0,0],[0,0,0,0,0]];extra=[0,0];ready=[0,0];due=450;flashUntil=0;$('alertUlt').textContent='';castTime=null;charges=[1,1];pressure=0;selling=false;$('scout').textContent='';$('notice').textContent='';$("perf").textContent="— FPS";seed=17;units=[];fx=[];hp=[4200,4200];gold=[135,135];lineup=[[0,1],[0,1]];kills=[0,0];step=acc=wave=0;rate=1;mode='intro';draw();hud()}
+function resume(){normalize();mode='run';$('veil').hidden=true;last=since=performance.now();frames=0;hud()}
+function start(){init();resume();waveStart();buy(1,2);buy(1,1);hud();draw()}
+function pause(){if(mode==='run'){mode='pause';panel('일시정지','전투 시간과 골드 획득이 멈췄어요.','계속',resume);hud()}}
+$('hold').onclick=pause;$('speed').onclick=()=>{rate=rate%3+1;hud()}
+$('retry').onclick=()=>{if(mode==='end')lobby();else{mode='pause';hud();panel('처음부터 다시 할까요?','현재 전투 기록은 사라져요.','모드 선택으로',lobby);$('hold').disabled=false;$('hold').textContent='취소';$('hold').onclick=resume}}
+function normalize(){ $('hold').textContent='정지';$('hold').onclick=pause }
+
+function demo(){
+ init();mode='run';units=[];charges=[0,0];lineup=[0,1].map(()=>[0,1,2,3,4,0,1,2,3,4,0,4]);waveStart();due=Infinity
+}
+function refresh(){
+ $('galleryBtn').className=showcase?'on':''
+ $('fight').className=showcase?'':'on'
+ $('aBtn').className=!showcase&&!art?'on':''
+ $('eBtn').className=!showcase&&art?'on':''
+ $('sizeBtn').textContent=scale===1?'100%':'120%'
+ $('iceBtn').textContent=ice?'냉기술사':'기본 마법사'
+ $('iceBtn').className=ice?'on':''
+ $('stopBtn').textContent=freeze?'계속':'정지'
+ if(showcase)gallery();else draw()
+}
+$('galleryBtn').onclick=()=>{showcase=true;refresh()}
+$('fight').onclick=()=>{showcase=false;freeze=false;demo();refresh()}
+$('aBtn').onclick=()=>{art=0;showcase=false;refresh()}
+$('eBtn').onclick=()=>{art=1;showcase=false;refresh()}
+$('sizeBtn').onclick=()=>{scale=scale===1?1.2:1;refresh()}
+$('iceBtn').onclick=()=>{ice=!ice;refresh()}
+$('stopBtn').onclick=()=>{freeze=!freeze;refresh()}
+function frame(t){
+ if(!freeze&&t-last>=32){
+ last=t;clock++
+ if(showcase)gallery()
+ else{
+ if(step>=720||mode!=='run')demo()
+ tick()
+ if(step%180===0){waveStart();due=Infinity}
+ draw()
+ }}
+ requestAnimationFrame(frame)
+}
+g.imageSmoothingEnabled=false
+demo();last=0;refresh();requestAnimationFrame(frame)
+</script>
