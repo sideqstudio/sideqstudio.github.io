@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.5</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GAME 001 · 성채 전투 v0.0.5b</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -10,7 +10,7 @@ footer{font-size:1em}#veil{position:absolute;inset:0;background:#07121dbb;displa
 </style>
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button></header>
 <main><canvas id=field width=960 height=360></canvas><span id=scout></span><span id=notice></span><div id=veil><strong id=title></strong><div id=info></div><button id=go class=on></button></div></main>
-<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small>v0.0.5</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
+<nav id=deck><div id=cash></div><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small>v0.0.5b</small></footer><aside>↻　가로 화면으로 돌려 주세요</aside>
 <script>
 const g=field.getContext('2d'), colors=['#205aea','#d43c41'],levels=[10,30,50,100,150,250],dt=1/30;
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -47,12 +47,13 @@ $('scout').textContent='적 출격 슬롯　'+types.map((q,i)=>q[0]+' '+lineup[1
 wave++
 for(let s=0;s<2;s++){
 // Frontline and ranged reserves use separate ranks.
-let count=[0,0]
+let count=[0,0,0]
 for(let i of lineup[s])for(let j=0;j<types[i][7];j++){
-let rear=+(i===1||i===4),k=count[rear]++,rank=Math.floor(k/11)
-let x=(rear?112:172)-rank*20
-units.push({s,i,x:s?960-x:x,y:180+([0,-1,1,-2,2,-3,3,-4,4,-5,5][k%11])*23,
- h:types[i][2],cd:0,hit:0,swing:0,dir:1-2*s,side:k%2?1:-1})}}
+let rear=i===3?2:+(i===1||i===4),k=count[rear]++,rank=Math.floor(k/11)
+const flank=i===3
+let x=flank?137-Math.floor(k/4)*19:(rear?112:172)-rank*20
+units.push({s,i,x:s?960-x:x,y:flank?180+(k%2?1:-1)*(133-(Math.floor(k/2)%2)*19):180+([0,-1,1,-2,2,-3,3,-4,4,-5,5][k%11])*23,
+ spawn:step,h:types[i][2],cd:0,hit:0,swing:0,dir:1-2*s,side:k%2?1:-1})}}
 }
 // Reuse grid buckets for nearby target search and contact resolution.
 const cell=40,grid=Array.from({length:240},()=>[])
@@ -104,14 +105,22 @@ if(a.h<=0)continue
 a.hit--;a.cd--;a.swing--
 let q=types[a.i],enemy=1-a.s,dx=(enemy?885:75)-a.x,dy=Math.min(238,Math.max(132,a.y))-a.y
 let d=dx*dx+dy*dy,b=null,best=Math.min(d,155**2)
-around(a,160,u=>{
+// Ride the wing until contact. A nearby screen can intercept the charge.
+const raid=a.i===3&&!a.charged&&Math.abs(dx)>125
+let rearTarget=null,rearDist=165**2
+around(a,170,u=>{
  if(u.s===enemy){let r=dist2(a,u)
+ if(raid&&(u.i===1||u.i===4)&&r<rearDist){rearDist=r;rearTarget=u}
  if(r<best){best=r;b=u}}
 })
+if(raid&&best>26**2){
+ if(rearTarget){b=rearTarget;best=rearDist}
+ else if((480-a.x)*(1-2*a.s)>-25&&best>36**2)b=null
+}
 if(b){dx=b.x-a.x;dy=b.y-a.y;d=best}
 d=Math.sqrt(d)
 if(d>q[4]){
- let speed=q[5]*dt
+ let speed=q[5]*dt;if(a.i===3&&step-a.spawn<38)speed*=.25
  let vx=dx/d,vy=dy/d
  if(!b&&Math.abs(dx)>165){vx=1-2*a.s;vy=0}
  // Slide around a blocked ally instead of pushing straight through.
@@ -143,7 +152,10 @@ for(let a of units){
 let s=a.s,r=a.swing>0?a.dir:1-2*s
 let x=a.x+r*(a.swing>0?2:0)-r*(a.hit>0?2:0),y=a.y+Math.sin(step*.32+a.x),c=a.hit>0?'#fff':colors[s]
 box(x-8,y+7,16,4,'#476934');box(x-6,y-9,12,18,'#21253d')
-if(a.i===3){box(x-10,y+3,20,7,'#874c30');box(x+r*10-3,y-3,6,10,'#bd7942')}
+if(a.i===3){
+ if(!a.charged){box(x-r*15,y+7,6,2,'#ffe5ab');box(x-r*20,y+9,3,2,'#d1b077')}
+ if(a.swing>0){box(x+r*9-3,y-5,7,2,'#fff5bd');box(x+r*9,y-8,2,8,'#fff5bd')}
+ box(x-10,y+3,20,7,'#874c30');box(x+r*10-3,y-3,6,10,'#bd7942')}
 box(x-5,y-3,10,6,'#ffd699');box(x-6,y-10,12,7,['#dce4ec','#286139','#adb5b8','#f6cb58','#763698'][a.i]);box(x-4,y-13,8,4,c);box(x+r*3,y-3,2,3,'#263046');box(x-5,y+2,10,6,c)
 if(a.i===2)box(x+(s?-21:0),y,21,2,'#674434')
 else box(x+r*7,y-6,3,13,a.i===1?'#744222':'#fff')
@@ -190,6 +202,6 @@ if(Math.floor(before/6)!==Math.floor(step/6)||mode==='end')hud()
 draw();frames++;if(now-since>=1000){$('perf').textContent=Math.round(frames*1000/(now-since))+' FPS';frames=0;since=now}}
 requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});matchMedia('(orientation:portrait)').onchange=e=>{if(e.matches)pause()}
-init();panel('성채 전투　·　1 vs AI','파란 성을 지키고 붉은 성을 무너뜨려!<br>아래 병종을 누르면 다음 출격부터 15초마다 자동 생산<br>판매 → 병종 선택 시 1칸 환급(60%) · 최소 1칸 유지<br>초당 3 G · 최대 12칸 · 5분 뒤 남은 성 체력으로 승부','전투 시작',start)
+init();panel('성채 전투　·　1 vs AI','파란 성을 지키고 붉은 성을 무너뜨려!<br>병종 구매 시 15초마다 자동 출격 · 기병은 양쪽 측면으로 진입<br>판매 → 병종 선택 시 1칸 환급(60%) · 최소 1칸 유지<br>초당 3 G · 최대 12칸 · 5분 뒤 남은 성 체력으로 승부','전투 시작',start)
 requestAnimationFrame(frame)
 </script>
