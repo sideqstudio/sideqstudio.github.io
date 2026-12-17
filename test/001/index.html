@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.7b</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.0.8</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -36,11 +36,16 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 #report td,#report th{padding:1vh 4px;border-bottom:1px solid #32475b}
 #report td:last-child,#report th:last-child{text-align:left;padding-left:3vw}
 #report button{width:100%;min-height:32px}#report small{float:right}
+#trade,#labBtn{flex:0 0 9%}#labBtn{border-color:#ac88e6;color:#e8cfff}#labBtn.lit{background:#663cac;color:white}
+#lab:not([hidden]){position:fixed;inset:0;z-index:26;overflow:auto;display:grid;place-items:center;background:#070e1cea}
+#lab article{width:min(94vw,780px);background:#162338;border:1px solid #a484df;border-radius:12px;padding:3vh 2vw;font-size:clamp(12px,min(2vw,4vh),18px)}
+#lab section{display:flex;gap:6px;margin:2vh 0}#lab button{min-height:34px}#lab button.on{background:#dac1ff;color:#21143e}
+#lab small{display:block}#lab strong{color:#dbc2ff}#lab footer{padding:0;gap:8px}#lab footer span{flex:2}
 </style>
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=ult disabled>⚡ 전멸 1</button><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button><button id=screenBtn aria-pressed=false>⛶ 전체화면</button></header>
 <div hidden id=screenHelp role=alert>전체화면을 열 수 없어요. 앱 메뉴에서 ‘다른 브라우저로 열기’를 선택하거나 주소를 복사해 Chrome에서 열어 주세요.<button id=dismissHelp>닫기</button></div>
 <main><canvas id=field width=960 height=360></canvas><button id=inspect aria-label="적 본성 강화 비교"><span>강화 보기</span></button><span id=scout></span><span id=alertUlt role=status></span><span id=notice></span><div id=veil><strong id=title></strong><div id=rules hidden role=group aria-label="승리 조건"><button id=timed>C · 시간제 판정</button><button id=unlimited>D · 본성 파괴</button></div><div id=info></div><div id=actions><button id=review hidden>강화 비교</button><button id=go class=on></button></div></div></main>
-<nav id=deck><div id=cash></div><button id=fort></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.7b</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><small id=foe></small><b id=rank></b><div id=paths></div><section><small>전투 정지 중 · 강화 취소 불가</small><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><button class=on id=returnGame>닫기</button></article></div><aside>↻　가로 화면으로 돌려 주세요</aside>
+<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.0.8</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><small id=foe></small><b id=rank></b><div id=paths></div><section><small>전투 정지 중 · 강화 취소 불가</small><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><strong>병종 연성　</strong><span id=stock></span><small id=drop></small><section id=recipes></section><small>강화할 병종 선택 · 병종당 2회 · 판매해도 이번 전투 동안 유지</small><section id=subjects></section><footer><span id=preview></span><button id=leave>돌아가기</button><button id=mix class=on>연성 150G</button></footer></article></div><aside>↻　가로 화면으로 돌려 주세요</aside>
 <script>
 const g=field.getContext('2d'), colors=['#205aea','#d43c41'],levels=[10,30,50,100,150,250],dt=1/30;
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -125,7 +130,7 @@ function strike(a,b,d){
  hurt(b,d*(burst?1.5:1))
  if(!burst)return
  fx.push([b.x,b.y,0,0,9,9,0])
- for(const u of units.filter(u=>u!==b&&u.s===b.s&&u.h>0&&dist2(u,b)<=1600).sort((u,v)=>dist2(u,b)-dist2(v,b)).slice(0,2))hurt(u,types[a.i][3]*power(a.s)*.25)
+ for(const u of units.filter(u=>u!==b&&u.s===b.s&&u.h>0&&dist2(u,b)<=1600).sort((u,v)=>dist2(u,b)-dist2(v,b)).slice(0,2))hurt(u,types[a.i][3]*(power(a.s)+a.craft)*.25)
 }
 function say(msg){$('notice').textContent=msg;noticeUntil=performance.now()+2200}
 function sell(i){
@@ -162,11 +167,46 @@ const stages=[
 ]
 function stage(t){return stages[t<3600?0:t<7200?1:t<REG?2:3]}
 let due
+let gems,arts,recipe,subject
+const mixCost=150, formulas=[
+ ['적색 + 적색','공격 +8%',8,0],['적색 + 청색','공격·체력 +4%',4,4],['청색 + 청색','체력 +8%',0,8]]
+const bonus=(s,i,k)=>arts[s][i].reduce((n,r)=>n+formulas[r][k],0)
+const legal=(s,r)=>r>=0&&r<=2&&gems[s][0]>=2-r&&gems[s][1]>=r
+function transmute(s,i,r){
+ if(gold[s]<mixCost||!legal(s,r)||!lineup[s].includes(i)||arts[s][i].length>=2)return false
+ gold[s]-=mixCost;gems[s][0]-=2-r;gems[s][1]-=r;arts[s][i].push(r);return true
+}
+function craftAI(){
+ if(total(1)<5)return
+ const i=lineup[1].filter(t=>arts[1][t].length<2).sort((a,b)=>lineup[1].filter(x=>x===b).length-lineup[1].filter(x=>x===a).length)[0]
+ if(i===undefined)return
+ for(const r of (i===1||i===4?[0,1,2]:[2,1,0]))if(transmute(1,i,r))break
+}
+function labRow(id,list,choose){
+ return list.map((_,i)=>{const b=document.createElement('button');$(id).appendChild(b);b.onclick=()=>{choose(i);showLab()};return b})
+}
+const blends=labRow('recipes',formulas,i=>recipe=i),soldiers=labRow('subjects',types,i=>subject=i)
+function showLab(){
+ $('stock').innerHTML='<span style="color:#ff948b">◆ 적색 '+gems[0][0]+'</span>　<span style="color:#8cdcff">◆ 청색 '+gems[0][1]+'</span>　'+gold[0]+'G'
+ $('drop').textContent='3차 출격부터 매 3차마다 양쪽에 같은 무작위 재료 2개 · 다음 '+(wave-wave%3+3)+'차'
+ blends.forEach((b,r)=>{b.innerHTML=formulas[r][0]+'<br>'+formulas[r][1];b.disabled=!legal(0,r);b.className=recipe===r?'on':''})
+ soldiers.forEach((b,i)=>{b.innerHTML=types[i][0]+' '+arts[0][i].length+'/2<br>공 '+bonus(0,i,2)+'% 체 '+bonus(0,i,3)+'%';b.disabled=!lineup[0].includes(i)||arts[0][i].length>=2;b.className=subject===i?'on':''})
+ $('preview').textContent=recipe<0?'재료 2개 필요':subject<0?'편성한 병종 선택':types[subject][0]+' · 다음 출격부터 '+formulas[recipe][1]
+ $('mix').disabled=subject<0||recipe<0||gold[0]<mixCost
+}
+$('labBtn').onclick=()=>{if(mode!=='run')return;mode='alchemy';selling=false;recipe=formulas.findIndex((_,r)=>legal(0,r));subject=-1;$('lab').hidden=false;showLab()}
+$('leave').onclick=()=>{$('lab').hidden=true;resume()}
+$('mix').onclick=()=>{if(mode==='alchemy'&&transmute(0,subject,recipe)){say(types[subject][0]+' 연성 · 다음 출격부터 '+formulas[recipe][1]);$('leave').onclick()}}
 function waveStart(){
 due=step+stage(step).interval*30
 $('scout').textContent='적 출격 슬롯　'+types.map((q,i)=>q[0]+' '+lineup[1].filter(j=>j===i).length).join(' · ')
 
 wave++
+if(wave%3===0){
+ for(let j=0;j<2;j++){const color=Math.random()<.5?0:1;for(const bag of gems)bag[color]++}
+ if(wave===3)say('재료 2개 획득 · 하단 연성 버튼')
+}
+craftAI()
 for(let s=0;s<2;s++){
 // Frontline and ranged reserves use separate ranks.
 let count=[0,0,0],pikes=0
@@ -182,7 +222,7 @@ for(let i of roster)for(let j=0;j<types[i][7];j++){
 let rear=i===3?2:+(i===1||i===4),k=count[rear]++,rank=Math.floor(k/11)
 const flank=i===3,protect=i===2&&escort&&pikes++<guards
 let x=protect?128:flank?137-Math.floor(k/4)*19:(rear?112:172)-rank*20
-const maxH=types[i][2]*(1+[0,.05,.15,.15][tech[s][1]]+wealth(s));units.push({maxH,s,i,x:s?960-x:x,y:protect?((guards===1?wave%2:pikes===1)?60:300):flank?180+(k%2?1:-1)*(133-(Math.floor(k/2)%2)*19):180+([0,-1,1,-2,2,-3,3,-4,4,-5,5][k%11])*23,
+const maxH=types[i][2]*(1+[0,.05,.15,.15][tech[s][1]]+wealth(s)+bonus(s,i,3)/100);units.push({maxH,craft:bonus(s,i,2)/100,s,i,x:s?960-x:x,y:protect?((guards===1?wave%2:pikes===1)?60:300):flank?180+(k%2?1:-1)*(133-(Math.floor(k/2)%2)*19):180+([0,-1,1,-2,2,-3,3,-4,4,-5,5][k%11])*23,
  escort:protect,wing:protect?((guards===1?wave%2:pikes===1)?60:300):0,spawn:step,h:maxH,cd:0,hit:0,swing:0,dir:1-2*s,side:k%2?1:-1})}}
 }
 // Reuse grid buckets for nearby target search and contact resolution.
@@ -375,13 +415,13 @@ a.cd=(tech[a.s][0]===3&&a.cd> -1.15?a.cd:0)+[21,28,24,26,36][a.i];fx.push([a.x,a
 if(b){
 let impact=a.i===3&&!a.charged&&b.i!==2?16:0
 a.charged=true
-strike(a,b,power(a.s)*(q[3]*(q[6]===b.i?(a.i===4?1.6:a.i===1?2.1:1.8):1)+impact))
+strike(a,b,(power(a.s)+a.craft)*(q[3]*(q[6]===b.i?(a.i===4?1.6:a.i===1?2.1:1.8):1)+impact))
 if(a.i===4){
  const nearby=units.filter(u=>u!==b&&u.h>0&&u.s===enemy&&dist2(u,b)<32**2)
  nearby.sort((x,y)=>dist2(x,b)-dist2(y,b))
- for(const u of nearby.slice(0,3))hurt(u,12*power(a.s))
+ for(const u of nearby.slice(0,3))hurt(u,12*(power(a.s)+a.craft))
 }}
-else hp[enemy]=Math.max(0,hp[enemy]-Math.round(q[3]*power(a.s))*(step>REG?2:1))}}
+else hp[enemy]=Math.max(0,hp[enemy]-Math.round(q[3]*(power(a.s)+a.craft))*(step>REG?2:1))}}
 units=units.filter(a=>a.h>0)
 spaceRanks()
 const gap=Math.abs(hp[0]-hp[1]),destroyed=!hp[0]||!hp[1]
@@ -424,6 +464,10 @@ else for(let j=-2;j<=2;j++)box(x+dx+j*2,y+dy+j*(2-f*4),3,3,'#fff2a0')}
 }
 function time(){return Math.floor(step/1800)+':'+String(Math.floor(step/30)%60).padStart(2,'0')}
 function hud(){
+ $('labBtn').disabled=mode!=='run'
+ const stock=gems[0][0]+gems[0][1]
+ $('labBtn').innerHTML='연성<br>◆ '+stock
+ $('labBtn').className=stock>=2&&gold[0]>=mixCost&&lineup[0].some(i=>arts[0][i].length<2)?'lit':''
  $('fort').disabled=mode!=='run'
  const cost=costs[total(0)]
  $('fort').innerHTML='본성 ↑<br>'+(cost?cost+'G':'완료')
@@ -460,13 +504,14 @@ function compareBases(){
  ['전 병종 마력 폭발 15%','전 병종 마력 폭발 25%','전 병종 마력 폭발 25% · 필살기 +1회'],
  ['13슬롯','14슬롯','14슬롯 · 3차례마다 2칸 추가 출격']]
  $('compare').innerHTML='<tr><th>계열</th><th style="color:#91cfff">나 '+total(0)+'/5</th><th style="color:#ff9988">적 '+total(1)+'/5</th><th>적 본성 효과</th></tr>'+branches.map((name,i)=>'<tr><td style="color:'+tints[i]+'">'+name+'</td>'+tech.map(row=>'<td>'+(row[i]?'Lv.'+row[i]:'—')+'</td>').join('')+'<td>'+(effects[i][tech[1][i]-1]||'—')+'</td></tr>').join('')
+ $('craftLog').innerHTML=arts.map((row,s)=>(s?'적':'나')+' 연성　'+(row.map((v,i)=>v.length?types[i][0]+' '+v.length:'').filter(Boolean).join(' · ')||'없음')).join('<br>')
  $('returnGame').textContent=mode==='inspect'?'전투 계속':'돌아가기'
  $('report').hidden=false
 }
 $('inspect').onclick=$('review').onclick=compareBases
 $('returnGame').onclick=()=>{$('report').hidden=true;if(mode==='inspect')resume()}
 function panel(t,msg,label,fn){$('review').hidden=mode!=='end'&&mode!=='pause';$('rules').hidden=true;$('veil').hidden=false;$('title').textContent=t;$('info').innerHTML=msg;$('go').textContent=label;$('go').onclick=fn}
-function init(){$('forge').hidden=true;tech=[[0,0,0,0,0],[0,0,0,0,0]];extra=[0,0];ready=[0,0];due=450;flashUntil=0;$('alertUlt').textContent='';castTime=null;charges=[1,1];pressure=0;selling=false;$('scout').textContent='';$('notice').textContent='';$("perf").textContent="— FPS";seed=17;units=[];fx=[];hp=[4200,4200];gold=[135,135];lineup=[[0,1],[0,1]];kills=[0,0];step=acc=wave=0;rate=1;mode='intro';draw();hud()}
+function init(){gems=[[0,0],[0,0]];arts=[0,1].map(()=>types.map(()=>[]));$('lab').hidden=true;$('forge').hidden=true;tech=[[0,0,0,0,0],[0,0,0,0,0]];extra=[0,0];ready=[0,0];due=450;flashUntil=0;$('alertUlt').textContent='';castTime=null;charges=[1,1];pressure=0;selling=false;$('scout').textContent='';$('notice').textContent='';$("perf").textContent="— FPS";seed=17;units=[];fx=[];hp=[4200,4200];gold=[135,135];lineup=[[0,1],[0,1]];kills=[0,0];step=acc=wave=0;rate=1;mode='intro';draw();hud()}
 function resume(){normalize();mode='run';$('veil').hidden=true;last=since=performance.now();frames=0;hud()}
 function start(){init();resume();waveStart();buy(1,2);buy(1,1);hud();draw()}
 function pause(){if(mode==='run'){mode='pause';panel('일시정지','전투 시간과 골드 획득이 멈췄어요.','계속',resume);hud()}}
