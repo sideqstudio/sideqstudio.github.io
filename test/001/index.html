@@ -266,11 +266,12 @@ function ui(){
  targets=[]
  g.save();dim(0,0,1440,145,true,'#091429a8','#09142900')
  if(mode===2)dim(0,438,1440,282,true,'#050a2500','#070f27fc')
- panel(30,22,340,84,'#0a1931ed','#aabecd')
+ panel(30,22,460,84,'#0a1931ed','#aabecd')
  badge(44,36)
  txt(nick||'닉네임 입력',117,48,26,white,'left',800,213)
- txt('AI  '+stats[0]+'승   '+stats[1]+'패   '+stats[2]+'무',117,80,20,'#bcdbff')
- txt('›',342,64,28);target('profile','내 프로필',30,22,340,84)
+ txt('AI  '+stats[0]+'승 '+stats[1]+'패 '+stats[2]+'무',117,80,20,'#bcdbff','left',800,202)
+ txt('승률 '+aiRate(stats),449,80,21,'#ffdf80','right',800,120)
+ txt('›',461,64,28);target('profile','내 프로필',30,22,460,84)
  panel(1130,22,182,76,'#0a1931e8','#aec5dc');txt('게임 방법',1221,58,26,white,'center');target('help','게임 방법',1130,22,182,76)
  panel(1326,22,84,76,'#0a1931e8','#aec5dc')
  ctx=g;for(let i of [-1,1])for(let j of [-1,1]){rect(1366+i*17,58+j*17,4,4,white);rect(1366+i*17,58+j*13,4,8,white);rect(1366+i*13,58+j*17,8,4,white)}
@@ -303,12 +304,13 @@ try{
  }
 }catch{available=false}
 function message(t,s){$('topic').textContent=t;$('bodyText').textContent=s;$('msg').showModal()}
+function aiRate(s){const n=s[0]+s[1]+s[2];return n?(100*s[0]/n).toFixed(1)+'%':'—'}
 function profile(){
  $('nick').value=guest?'':nick;$('crest').selectedIndex=avatar
  $('heading').textContent=first?'첫 출전 · 지휘관 등록':'내 프로필'
  $('skip').textContent=first?'게스트로 시작':'취소'
  const n=stats.reduce((a,b)=>a+b,0)
- $('score').textContent='AI 대전  '+n+'전  '+stats[0]+'승 '+stats[1]+'패 '+stats[2]+'무    승률 '+(n?(100*stats[0]/n).toFixed(1)+'%':'—')
+ $('score').textContent='AI 대전  '+n+'전  '+stats[0]+'승 '+stats[1]+'패 '+stats[2]+'무    승률 '+aiRate(stats)
  $('saveInfo').textContent=available?'이 브라우저에 프로필 1개를 저장해요. 이름을 바꿔도 전적은 유지돼요. 게스트 기록은 창을 닫거나 새로고침하면 사라져요.':'저장소에 접근할 수 없어요. 이번 창에서만 유지돼요.'
  $('profile').showModal()
 }
