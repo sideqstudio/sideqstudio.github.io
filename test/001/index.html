@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.1.5</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.1.6</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -85,7 +85,7 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=ult disabled>⚡ 전멸 1</button><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button><button id=screenBtn aria-pressed=false>⛶ 전체화면</button></header>
 <div hidden id=screenHelp role=alert>전체화면을 열 수 없어요. 앱 메뉴에서 ‘다른 브라우저로 열기’를 선택하거나 주소를 복사해 Chrome에서 열어 주세요.<button id=dismissHelp>닫기</button></div>
 <main><canvas id=field width=960 height=360></canvas><button id=myCastle aria-label="아군 본성 강화"></button><button id=inspect aria-label="적 본성 강화 비교"><span>강화 보기</span></button><span id=scout></span><span id=alertUlt role=status></span><span id=notice></span><div id=veil><strong id=title></strong><div id=rules hidden role=group aria-label="승리 조건"><button id=timed>C · 시간제 판정</button><button id=unlimited>D · 본성 파괴</button></div><div id=info></div><div id=actions><button id=openBook>진화 도감</button><button id=readMe>게임 방법</button><button id=hintToggle>힌트 켬</button><button id=logs hidden>알림 기록</button><button id=review hidden>강화 비교</button><button id=go class=on></button></div></div></main>
-<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.1.5</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><div id=shop><small id=foe></small><b id=rank></b><div id=paths></div><section><button id=guideBtn>최종 효과 보기</button><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></div><div id=guide hidden><small id=remaining></small><b>3단계 누적 효과</b><table id=finals></table><button id=guideBack class=on>강화 창으로 돌아가기</button></div></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><details id=details><summary>투자 비용과 병종 능력치 보기</summary><div id=stats></div></details><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><div id=switchPane hidden>
+<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.1.6</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><div id=shop><small id=foe></small><b id=rank></b><div id=paths></div><section><button id=guideBtn>최종 효과 보기</button><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></div><div id=guide hidden><small id=remaining></small><b>3단계 누적 효과</b><table id=finals></table><button id=guideBack class=on>강화 창으로 돌아가기</button></div></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><details id=details><summary>투자 비용과 병종 능력치 보기</summary><div id=stats></div></details><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><div id=switchPane hidden>
 <strong id=nowClass></strong><small id=nowPower></small>
 <section id=changes></section><small id=payment></small>
 <small>기존 연성의 공격·체력 보너스 유지 · 다음 출격부터 변경</small>
@@ -126,6 +126,7 @@ box(x-14,197,28,46,'#402b29');box(x,36,2,28,'#493831');box(x+2,36,25,14,colors[s
 let bg=document.createElement('canvas');bg.width=960;bg.height=360;bg.getContext('2d').drawImage(field,0,0);
 // [병종, 가격, 체력, 공격력, 사거리, 속도, 유리한 상대, 출격 수]
 const types=[['검사',60,140,19,23,60,2,3],['궁수',60,74,20,128,60,0,2],['창병',50,108,18,32,60,3,3],['기병',65,180,28,23,84,1,2],['마법사',90,78,25,102,55,0,2]]
+const sniperRange=types[1][4]*1.1
 const $=id=>document.getElementById(id)
 let units,fx,hp,gold,lineup,step,rate,mode,acc,last,since,frames,kills,wave
 const screenBtn=$('screenBtn'),root=document.documentElement
@@ -414,7 +415,7 @@ $('how').onclick=()=>{
 $('helpBack').onclick=()=>{$('labShop').hidden=false;$('labHelp').hidden=true}
 const evolutions=[
  [['광전사','체력이 최대치의 50% 이하일 때 공격 속도 +40%.'],['성기사','공격으로 준 피해의 15%만큼 자신의 체력을 회복해요.'],['방패기사','원거리 물리 공격으로 받는 피해 −35%.']],
- [['저격수','사거리 +20%. 적 후방 병력을 우선 조준해요.'],['마궁수','4번째 공격마다 적을 관통하는 화살을 쏴요. 뒤쪽 최대 2명에게 기본 공격력의 60% 피해.'],['석궁병','가까이 접근한 적에게 피해 +30%. 거리 48 이내에 적용돼요.']],
+ [['저격수','사거리 +10%. 적 후방 병력을 우선 조준해요.'],['마궁수','4번째 공격마다 적을 관통하는 화살을 쏴요. 뒤쪽 최대 2명에게 기본 공격력의 60% 피해.'],['석궁병','가까이 접근한 적에게 피해 +30%. 거리 48 이내에 적용돼요.']],
  [['투창병','중거리에서 창을 던져 공격해요. 사거리 76 · 기본 공격력 18.'],['근위병','주변 아군 원거리 병력이 받는 피해 −10%. 반경 65 · 중첩 불가.'],['중갑창병','적 기병에게 받는 피해 −40%.']],
  [['돌격기사','창병에게 저지되지 않은 첫 돌격 피해 +80%.'],['유격기병','이동 속도 +20%. 측면으로 우회해 후방을 노려요.'],['중갑기병','마법 피해를 40% 줄여요.']],
  [['화염술사','공격 대상에게 3초 동안 화상 피해를 줘요. 주 대상 초당 4 피해 · 재공격 시 시간 갱신.'],['전격술사','주변 적에게 번개가 옮겨 가요. 거리 58 이내 최대 2회 · 9, 6 피해.'],['냉기술사','주 대상 혹한 · 2초간 공격 속도 −15%, 이동 속도 −10%. 중첩 없이 다시 맞으면 시간만 갱신돼요.']]]
@@ -581,7 +582,7 @@ function defendCastle(){
   near++
   // Approximate two seconds of potential castle damage, including approach.
   const q=types[u.i],dist=Math.hypot(885-u.x,Math.max(132-u.y,u.y-238,0))
-  const ready=Math.max(u.cd,0,(dist-(u.ev===4?153.6:u.ev===7?76:q[4]))*30/q[5])
+  const ready=Math.max(u.cd,0,(dist-(u.ev===4?sniperRange:u.ev===7?76:q[4]))*30/q[5])
   if(ready<60)threat+=q[3]*Math.ceil((60-ready)/[21,28,24,26,36][u.i])
  }
  const emergency=near>0&&(hp[1]<=210||threat>=hp[1])
@@ -741,11 +742,11 @@ if(scout){
 }
 if(a.ev===4){
  let nearest=Infinity
- for(const u of backs[enemy])if(u.h>0&&dist2(a,u)<=153.6**2&&dist2(a,u)<nearest){nearest=dist2(a,u);b=u;best=nearest}
+ for(const u of backs[enemy])if(u.h>0&&dist2(a,u)<=sniperRange**2&&dist2(a,u)<nearest){nearest=dist2(a,u);b=u;best=nearest}
 }
 if(b){dx=b.x-a.x;dy=b.y-a.y;d=best}
 d=Math.sqrt(d)
-if(holdingWing||d>(a.ev===4?153.6:a.ev===7?76:q[4])){
+if(holdingWing||d>(a.ev===4?sniperRange:a.ev===7?76:q[4])){
  let speed=q[5]*dt*(a.ev===11?1.2:1)*(a.frozen?.9:1)*(scout&&b&&(b.i===1||b.i===4)?1.4:1);if(a.i===3&&step-a.spawn<38)speed*=.25
  let vx=dx/d,vy=dy/d
  if(!cover&&!wingRun&&!b&&Math.abs(dx)>165){vx=1-2*a.s;vy=0}
