@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.1.9</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAME 001 · 성채 전투 v0.1.9a</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b24;color:#fff;font: bold clamp(11px,1.65vw,18px) system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header,nav,footer{display:flex;align-items:center;gap:1vw;padding:6px 2vw}header{justify-content:space-between}b,output{color:#ffcd24}small{color:#b3c9d4}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}main{flex:1;min-height:0;position:relative}nav{gap:5px}button{flex:1;border:1px solid #456077;background:#213646;color:white;border-radius:7px;font:inherit;padding:8px 1px;min-height:42px;touch-action:manipulation}button.on{background:#ffcd24;color:#141e28}footer{justify-content:space-between;color:#c9dfeb;font-size:.9em;padding-top:0}aside{display:none}@media(orientation:portrait){aside{display:grid;position:fixed;inset:0;background:#101b24;place-items:center;font-size:17px;color:gold}}
 header{padding:5px 1vw;background:#142639}header button{flex:none;padding:4px 9px;min-height:34px}
@@ -89,11 +89,19 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 .duo svg{display:block;width:100%;height:clamp(60px,20dvh,114px);background:#081627;margin-top:5px}
 .axis,.dmg{display:flex;justify-content:space-between;align-items:center;gap:5px}.axis, #lines small{font-size:.87em;color:#bed2e6}.dmg i{flex:1;height:7px;border-radius:5px}
 @media(max-width:590px){.duo{display:block}}
+#lines .duo>section{min-width:0}.team0{color:#77d3ff}.team1{color:#ff9589}
+.plot{display:grid;grid-template-columns:auto 1fr;gap:4px 6px;margin-top:8px;font-size:12px}
+.ys{display:flex;flex-direction:column;justify-content:space-between;text-align:right;color:#bdcfe2}
+.area{position:relative;cursor:pointer;background:repeating-linear-gradient(90deg,#2a4055 0 1px,transparent 1px 25%),linear-gradient(#0b1927 49.5%,#40556b 50%,#0b1927 51%)}
+.area svg{position:relative;margin:0;background:transparent;height:clamp(82px,24dvh,138px)}
+#zone{position:absolute;inset-block:0;background:#ffcd0040;border-inline:1px solid #ffce40}
+.plot .axis{grid-column:2;font-size:11px}.hpRow,.seek{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0;font-variant-numeric:tabular-nums}
+.hpRow{border-bottom:1px solid #30455a;padding-bottom:3px}.seek input{min-width:0;flex:1;accent-color:#ffcd34;height:30px}.seek button{font-size:20px;width:42px;min-height:34px;padding:0}.dmg span{min-width:4em}.dmg{font-variant-numeric:tabular-nums;display:grid;grid-template-columns:4em 1fr 5em;text-align:right}.dmg span{text-align:left}
 </style>
 <header><a href="../../" style="color:#fc0;text-decoration:none" aria-label="홈페이지로 돌아가기">‹ SIDE:Q</a><span id=blue></span><span id=timer></span><span id=red></span><small id=perf>— FPS</small><button id=ult disabled>⚡ 전멸 1</button><button id=speed>1×</button><button id=hold>정지</button><button id=retry>재시작</button><button id=screenBtn aria-pressed=false>⛶ 전체화면</button></header>
 <div hidden id=screenHelp role=alert>전체화면을 열 수 없어요. 앱 메뉴에서 ‘다른 브라우저로 열기’를 선택하거나 주소를 복사해 Chrome에서 열어 주세요.<button id=dismissHelp>닫기</button></div>
 <main><canvas id=field width=960 height=360></canvas><button id=myCastle aria-label="아군 본성 강화"></button><button id=inspect aria-label="적 본성 강화 비교"><span>강화 보기</span></button><span id=scout></span><span id=alertUlt role=status></span><span id=notice></span><div id=veil><strong id=title></strong><div id=rules hidden role=group aria-label="승리 조건"><button id=timed>C · 시간제 판정</button><button id=unlimited>D · 본성 파괴</button></div><div id=info></div><div id=actions><button id=openBook>진화 도감</button><button id=readMe>게임 방법</button><button id=hintToggle>힌트 켬</button><button id=analysisBtn hidden style="color:#ffdb73">전투 분석</button><button id=logs hidden>알림 기록</button><button id=review hidden>강화 비교</button><button id=go class=on></button></div></div></main>
-<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.1.9</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><div id=shop><small id=foe></small><b id=rank></b><div id=paths></div><section><button id=guideBtn>최종 효과 보기</button><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></div><div id=guide hidden><small id=remaining></small><b>3단계 누적 효과</b><table id=finals></table><button id=guideBack class=on>강화 창으로 돌아가기</button></div></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><details id=details><summary>골드 내역과 병종 능력치 보기</summary><div id=stats></div></details><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><div id=switchPane hidden>
+<nav id=deck><div id=cash></div><button id=fort></button><button id=labBtn></button><button id=trade></button></nav><footer><span id=nextWave></span><span id=tip></span><small><span id=enemyUlt></span> · v0.1.9a</small></footer><div id=forge hidden role=dialog aria-label="본성 강화" aria-modal=true><article><div id=shop><small id=foe></small><b id=rank></b><div id=paths></div><section><button id=guideBtn>최종 효과 보기</button><button id=back>돌아가기</button><button id=apply class=on>계열 선택</button></section></div><div id=guide hidden><small id=remaining></small><b>3단계 누적 효과</b><table id=finals></table><button id=guideBack class=on>강화 창으로 돌아가기</button></div></article></div><div id=report hidden role=dialog aria-modal=true aria-label="본성 강화 비교"><article><small id=reportStatus></small><b>본성 강화 비교</b><table id=compare></table><div id=craftLog style="font-size:.83em;margin-bottom:1vh"></div><details id=details><summary>골드 내역과 병종 능력치 보기</summary><div id=stats></div></details><button class=on id=returnGame>닫기</button></article></div><div id=lab hidden role=dialog aria-modal=true aria-label="병종 연성"><article><div id=switchPane hidden>
 <strong id=nowClass></strong><small id=nowPower></small>
 <section id=changes></section><small id=payment></small>
 <small>기존 연성의 공격·체력 보너스 유지 · 다음 출격부터 변경</small>
@@ -588,32 +596,62 @@ function siege(a,damage){
  hp[enemy]-=actual
 }
 const stamp=t=>Math.floor(t/1800)+':'+String(Math.floor(t/30)%60).padStart(2,'0')
+const numberG=n=>Math.round(n).toLocaleString('ko-KR')
+function segment(k,peak){
+ const from=k*900,to=Math.min(step,from+900),v=swings[k]||[0,0]
+ const before=trace[k*30]||[0,...hp],after=to===step?[step,...hp]:trace[to/30]
+ let out='<b>'+stamp(from)+' – '+stamp(to)+'</b>　'+(k===peak?'최대 피해 격차':'선택한 구간')
+ for(const i of [0,1]){
+ const loss=v[1-i]
+ out+='<div class="hpRow"><strong class="team'+i+'">'+(i?'적 본성':'내 본성')+'</strong><span>'+numberG(before[i+1])+' → '+numberG(after[i+1])+'</span><strong>'+(loss?'−'+numberG(loss):'유지')+'</strong></div>'
+ }
+ if(!v[0]&&!v[1])return out+'양쪽 모두 본성 피해가 없었어요.'
+ const side=+(v[1]>v[0]),[n,d]=Object.entries(v.by[side]).sort((a,b)=>b[1]-a[1])[0]
+ return out+(side?'적 ':'아군 ')+n+'의 본성 피해 <b>'+numberG(d)+'</b> · 이 구간 '+(side?'받은':'준')+' 피해의 '+Math.round(d*100/v[side])+'%'
+}
+function plot(best,colors){
+ const peak=best?Number(best[0]):-1,last=Math.max(0,Math.ceil(step/900)-1),sel=Math.max(0,peak)
+ const x=t=>100*t/Math.max(step,1)
+ const points=[...trace,[step,...hp]]
+ const ticks=[0,.25,.5,.75,1].map(t=>'<span>'+stamp(Math.floor(t*step))+'</span>').join('')
+ const graph='<div class="plot"><div class="ys"><span>4,200</span><span>2,100</span><span>0</span></div><div class="area" id="hpArea"><div id="zone" style="left:'+x(sel*900)+'%;width:'+x(Math.min(900,step-sel*900))+'%"></div><svg aria-label="본성 체력 추이" role="img" viewBox="0 0 500 100" preserveAspectRatio="none">'+colors.map((c,i)=>'<polyline stroke="'+c+'" stroke-width="3" vector-effect="non-scaling-stroke" fill="none" '+(i?'stroke-dasharray="6 5"':'')+' points="'+points.map(p=>(x(p[0])*5).toFixed(2)+','+(97-p[i+1]*94/4200).toFixed(2)).join(' ')+'"/>').join('')+'</svg></div><div class="axis">'+ticks+'</div></div>'
+ const summary=hp[1]===4200&&hp[0]<4200?'적 본성 무피해':hp[0]===4200&&hp[1]<4200?'내 본성 무피해':hp[0]===hp[1]?'동일 체력':'체력 차이 '+numberG(Math.abs(hp[1]-hp[0]))
+ return '<div class="duo"><section><div class="axis"><strong class="team0">━ 나 '+numberG(hp[0])+'</strong><strong class="team1">┄ 적 '+numberG(hp[1])+'</strong>'+summary+'</div>'+graph+'</section><section><div id="segment">'+segment(sel,peak)+'</div><div class="seek"><button id="prevSpan" aria-label="이전 구간">‹</button><input type="range" min="0" max="'+last+'" value="'+sel+'" data-peak="'+peak+'" id="spanSeek" aria-label="30초 단위로 이동"><button id="nextSpan" aria-label="다음 구간">›</button></div><small>그래프를 누르거나 막대를 움직여 보세요.</small></section></div>'
+}
+function hookPlot(){
+ const slider=$('spanSeek'),area=$('hpArea')
+ function change(k){
+ k=Math.max(0,Math.min(+slider.max,k));slider.value=k
+ $('segment').innerHTML=segment(k,+slider.dataset.peak)
+ $('zone').style.left=100*k*900/Math.max(1,step)+'%'
+ $('zone').style.width=100*Math.min(900,step-k*900)/Math.max(1,step)+'%'
+ $('prevSpan').disabled=k===0;$('nextSpan').disabled=k===+slider.max
+ }
+ slider.oninput=()=>change(+slider.value)
+ $('prevSpan').onclick=()=>change(+slider.value-1)
+ $('nextSpan').onclick=()=>change(+slider.value+1)
+ area.onclick=e=>{const box=area.getBoundingClientRect();change(Math.floor((e.clientX-box.left)*step/box.width/900))}
+ change(+slider.value)
+}
 function battleView(){
- const end=Math.max(step,1),x=t=>Math.min(t/end,1)*500
  const best=Object.entries(swings).sort((a,b)=>Math.abs(b[1][0]-b[1][1])-Math.abs(a[1][0]-a[1][1])||b[1][0]+b[1][1]-a[1][0]-a[1][1])[0]
  const colors=['#77d3ff','#ff9589']
- let band='',story='양쪽 본성 모두 피해를 받지 않았어요.',hint='전선을 밀기 어려웠다면 상대 후방을 노리는 기병을 한 칸 시험해 보세요.'
- if(best){
- const [k,v]=best,from=k*900,to=Math.min(step,from+900),side=+(v[1]>v[0])
- const [name,amount]=Object.entries(v.by[side]).sort((a,b)=>b[1]-a[1])[0]
- band='<rect x="'+x(from)+'" width="'+Math.max(1,x(to)-x(from))+'" height="100" fill="#ffcf38" opacity=".22"/>'
- story='<b>'+stamp(from)+' ~ '+stamp(to)+'</b>　'+(v[0]===v[1]?'서로 같은 피해를 줬어요.':side?'우리 본성이 더 큰 피해를 받았어요.':'적 본성에 더 큰 피해를 줬어요.')+'<br>적 본성에 '+v[0]+' 피해 · 우리 본성에 '+v[1]+' 피해<br>'+ (side?'적 ':'아군 ')+name+' → 본성 피해 '+amount+' (이 구간 '+(side?'적군':'아군')+'이 준 본성 피해의 '+Math.round(100*amount/v[side])+'%)'
- }
+ let hint='전선이 막혔다면 상대 후방을 노리는 기병을 한 칸 시험해 보세요.'
  const soldiers=s=>Object.entries(records[s]).filter(([n])=>!['필살기','본성'].includes(n))
- const threat=soldiers(1).sort((a,b)=>b[1].base-a[1].base||b[1].damage-a[1].damage)[0]
+ const threat=soldiers(1).sort((a,b)=>b[1].damage-a[1].damage||b[1].base-a[1].base)[0]
  if(threat&&(threat[1].base||threat[1].damage)){
  const [n,r]=threat,i=types.findIndex((q,k)=>q[0]===n||evolutions[k].some(e=>e[0]===n))
  const victim=Object.entries(r.targets).sort((a,b)=>b[1]-a[1])[0]
- hint='적 '+n+' '+(victim?'→ 아군 '+victim[0]+' '+victim[1]+'명 처치. ':'→ 우리 본성에 '+r.base+' 피해. ')+['궁수로 검사 계열을 집중 공격해 보세요.','적 창병이 적을 때 기병으로 궁수 후방을 노려 보세요.','검사를 늘려 창병을 먼저 정리해 보세요.','창병을 한 칸 더 넣어 측면을 지켜 보세요.','마법 피해를 40% 덜 받는 중갑기병을 시험해 보세요.'][i]
+ hint='병력 피해 1위 · 적 '+n+' '+(victim?'→ 아군 '+victim[0]+' '+victim[1]+'명 처치. ':'→ 우리 본성에 '+r.base+' 피해. ')+['궁수로 검사 계열을 집중 공격해 보세요.','적 창병이 적을 때 기병으로 궁수 후방을 노려 보세요.','검사를 늘려 창병을 먼저 정리해 보세요.','창병을 한 칸 더 넣어 측면을 지켜 보세요.','마법 피해를 40% 덜 받는 중갑기병을 시험해 보세요.'][i]
  }
- const graph='<svg role="img" aria-label="시간별 본성 체력" viewBox="0 0 500 100" preserveAspectRatio="none">'+band+'<path d="M0 50H500" stroke="#445569"/>'+colors.map((color,i)=>'<polyline fill="none" stroke="'+color+'" stroke-width="3" '+(i?'stroke-dasharray="6 5"':'')+' points="'+[...trace,[step,...hp]].map(p=>x(p[0])+','+(97-94*p[i+1]/4200)).join(' ')+'"/>').join('')+'</svg>'
+ const max=Math.max(1,...[0,1].flatMap(s=>soldiers(s).map(([,r])=>r.damage)))
  const ranks=[0,1].map(s=>{
  const sorted=soldiers(s).sort((a,b)=>b[1].damage-a[1].damage)
- const max=sorted[0]?.[1].damage||1
+
  return '<section><b>'+actor(s)+' · 병력에게 준 피해</b>'+sorted.map(([n,r])=>'<div class="dmg"><span>'+n+'</span><i style="background:linear-gradient(to right,'+colors[s]+' '+100*r.damage/max+'%,#33465a 0)"></i>'+Math.round(r.damage).toLocaleString('ko')+'</div>').join('')+'</section>'
  })
  const m=soldiers(0).sort((a,b)=>b[1].base-a[1].base||b[1].damage-a[1].damage)[0]
- return '<div class="duo"><section><strong>본성 체력</strong>　<span style="color:'+colors[0]+'">━ 나 '+hp[0]+'</span>　<span style="color:'+colors[1]+'">┄ 적 '+hp[1]+'</span>'+graph+'<div class="axis"><span>0:00</span><span>'+(best?'노란색 · 피해 차이가 가장 큰 구간':'')+'</span>'+time()+'</div></section><section>'+story+'</section></div><section><b>다음 판 제안</b>　'+hint+'</section>'+(m&&(m[1].base||m[1].damage)?'<section>★ 아군 MVP　<b>'+m[0]+'</b>　본성 피해 '+m[1].base+' · 처치 '+m[1].kills+'명<br><small>본성 피해가 가장 높은 병종을 선정해요. 동점이면 병력 피해를 비교해요.</small></section>':'')+'<details><summary>병종별 피해량 비교</summary><div class="duo">'+ranks.join('')+'</div>각 진영 1위 기준 · 본성 공격과 필살기 제외 · 동시 피해는 비례 배분</details><details><summary>처치 내역과 시간별 기록</summary><div style="white-space:pre-line">'+reportBattle()+'</div></details>'
+ return plot(best,colors)+'<section><b>다음 판 제안</b>　'+hint+'</section>'+(m&&(m[1].base||m[1].damage)?'<section>★ 아군 MVP　<b>'+m[0]+'</b>　본성 피해 '+m[1].base+' · 처치 '+m[1].kills+'명<br><small>본성 피해가 가장 높은 병종을 선정해요. 동점이면 병력 피해를 비교해요.</small></section>':'')+'<details><summary>병종별 피해량 비교</summary><div class="duo">'+ranks.join('')+'</div>양쪽 통합 1위 기준 · 본성 공격과 필살기 제외 · 동시 피해는 비례 배분</details><details><summary>처치 내역과 시간별 기록</summary><div style="white-space:pre-line">'+reportBattle()+'</div></details>'
 }
 
 function reportBattle(){
@@ -637,7 +675,7 @@ function reportBattle(){
 $('analysisBtn').onclick=()=>{
  if(mode!=='end')return
  $('logTitle').textContent='전투 분석'
- $('logTitle').textContent=$('title').textContent+' · 전투 분석';$('lines').innerHTML=battleView()
+ $('logTitle').textContent=$('title').textContent+' · 전투 분석';$('lines').innerHTML=battleView();hookPlot()
  $('logView').showModal();$('lines').scrollTop=0
 }
 
