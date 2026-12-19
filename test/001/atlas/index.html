@@ -835,7 +835,7 @@ $('helpBack').onclick=()=>{$('labShop').hidden=false;$('labHelp').hidden=true}
 const evolutions=[
  [['광전사','체력이 최대치의 50% 이하일 때 공격 속도 +40%.'],['성기사','공격으로 준 피해의 15%만큼 자신의 체력을 회복해요.'],['방패기사','원거리 물리 공격으로 받는 피해 −35%.']],
  [['저격수','사거리 +10%. 적 후방 병력을 우선 조준해요.'],['마궁수','4번째 공격마다 적을 관통하는 화살을 쏴요. 뒤쪽 최대 2명에게 기본 공격력의 60% 피해.'],['석궁병','가까이 접근한 적에게 피해 +30%. 거리 48 이내에 적용돼요.']],
- [['투창병','원거리 물리 · 중거리에서 창을 던져 공격해요. 사거리 76 · 기본 공격력 18.'],['근위병','원 안의 아군 궁수·마법사 계열은 받는 피해 −10%. 방패 표시 · 중첩 불가. 반경 65 → 초월 95.'],['중갑창병','적 기병에게 받는 피해 −40%.']],
+ [['투창병','진화 후 새로 출격하는 투창병만 사거리 76에서 창을 던져요. 기본 공격력 18 · 적이 붙어도 자동 후퇴하지 않아요.'],['근위병','원 안의 아군 궁수·마법사 계열은 받는 피해 −10%. 방패 표시 · 중첩 불가. 반경 65 → 초월 95.'],['중갑창병','적 기병에게 받는 피해 −40%.']],
  [['돌격기사','창병에게 저지되지 않은 첫 돌격 피해 +80%.'],['유격기병','이동 속도 +20%. 측면으로 우회해 후방을 노려요.'],['중갑기병','마법 피해를 40% 줄여요.']],
  [['화염술사','공격 대상에게 3초 동안 화상 피해를 줘요. 주 대상 초당 4 피해 · 재공격 시 시간 갱신.'],['전격술사','주변 적에게 번개가 옮겨 가요. 거리 58 이내 최대 2회 · 9, 6 피해.'],['냉기술사','주 대상 혹한 · 2초간 공격 속도 −15%, 이동 속도 −10%. 중첩 없이 다시 맞으면 시간만 갱신돼요.']]]
 function evoPath(n){return n<2?0:n===2?1:2}
@@ -856,7 +856,7 @@ function showBook(i){
  const preview=mode==='alchemy'&&subject===i&&recipe>=0&&used.length===1
  const chosen=used.length===2?(rankOf(0,i)-1)%3:preview?path(blue+recipe):-1
  bookTabs.forEach((b,j)=>b.className=i===j?'on':'')
- $('bookStats').textContent=['근접 물리','원거리 물리','근접 물리','근접 물리','마법 (광역 포함)'][i]+' · 체력 '+q[2]+' · 공격력 '+q[3]+'　|　현재 연성 '+used.length+'/2 · 공격 +'+bonus(0,i,2)+'% · 체력 +'+bonus(0,i,3)+'%'
+ $('bookStats').textContent=(i===2?(rankOf(0,2)===7?'투창병 · 중거리 76':unitName(0,2)+' · 근접 32'):['근접 물리','원거리 물리','근접 물리','근접 물리','마법 (광역 포함)'][i])+' · 체력 '+q[2]+' · 공격력 '+q[3]+'　|　현재 연성 '+used.length+'/2 · 공격 +'+bonus(0,i,2)+'% · 체력 +'+bonus(0,i,3)+'%'
  $('forecast').textContent='연성 2회에 쓴 재료 4개 기준'+(chosen>=0?'　·　'+(preview?'선택한 조합으로 연성 시 ':'현재 진화 ')+evolutions[i][chosen][0]:used.length?'　·　첫 연성 '+formulas[used[0]][0]:'')
  $('entries').innerHTML=evolutions[i].map(([name,skill],j)=>'<div class="'+(chosen===j?'forecast':'')+'" style="--ink:'+['#ffa493','#dfb2ff','#91ceff'][j]+'"><strong>'+name+'</strong><small>'+['공격형 · 공격 3~4개','혼합형 · 공격 2 + 체력 2','방어형 · 체력 3~4개'][j]+'</small>'+skill+(step>=REG?'<small>★ 초월 · '+peakSkills[i*3+j+1]+'</small>':'')+'</div>').join('')
  $('book').hidden=false
@@ -1297,7 +1297,9 @@ if(a.blocker){b=a.blocker;best=dist2(a,b)}
 const scout=a.i===3&&!a.charged&&!a.blocker
 // Two outer guards hold the flanks while their ranged rank advances.
 let cover=false,holdingWing=false
-if(a.escort&&!guard&&backs[a.s].length&&best>32**2){
+// A javelin escort must keep a valid target instead of walking past throwing range.
+const throwing=a.ev===7
+if(a.escort&&!guard&&backs[a.s].length&&best>32**2&&!(throwing&&b&&best<=76**2)){
  let horse=null,near=160**2
  around(a,160,u=>{
   if(u.s!==a.s&&u.i===3&&Math.abs(u.y-a.y)<85&&dist2(a,u)<near){horse=u;near=dist2(a,u)}
@@ -1348,7 +1350,9 @@ if(a.ev===4){
 }
 if(b){dx=b.x-a.x;dy=b.y-a.y;d=best}
 d=Math.sqrt(d)
-if(holdingWing||d>(a.ev===4?sniperRange:a.ev===7?76:q[4])){
+// The cover waypoint is not a combat target.
+if(throwing&&cover&&!b&&d<=q[4]&&!holdingWing)continue
+if(holdingWing||(throwing&&cover&&!b)||d>(a.ev===4?sniperRange:a.ev===7?76:q[4])){
  let speed=q[5]*dt*(a.ev===11?1.2:1)*(a.frozen?.9:1)*(scout&&b&&(b.i===1||b.i===4)?1.4:1);if(a.i===3&&step-a.spawn<38)speed*=.25
  let vx=dx/d,vy=dy/d
  if(!cover&&!wingRun&&!b&&Math.abs(dx)>165){vx=1-2*a.s;vy=0}
@@ -1704,7 +1708,7 @@ function compareBases(){
 }
 $('inspect').onclick=$('review').onclick=compareBases
 $('returnGame').onclick=()=>{$('report').hidden=true;if(mode==='inspect')resume()}
-$('unitRows').innerHTML=types.map((q,i)=>'<tr><td>'+q[0]+'</td><td>'+q[1]+'G</td><td>'+q[7]+'명</td><td>'+['전방에서 창병 상대','단일 공격 20 · 검사에게 36','측면 호위와 기병 차단','후방 침투로 궁수 공격','주 대상 25 · 주변 최대 3명에게 각 8'][i]+'</td></tr>').join('')
+$('unitRows').innerHTML=types.map((q,i)=>'<tr><td>'+q[0]+'</td><td>'+q[1]+'G</td><td>'+q[7]+'명</td><td>'+['전방에서 창병 상대','단일 공격 20 · 검사에게 36','근접 32 · 기병 차단 (투창병만 중거리 76)','후방 침투로 궁수 공격','주 대상 25 · 주변 최대 3명에게 각 8'][i]+'</td></tr>').join('')
 $('readMe').onclick=()=>{$('manual').hidden=false}
 $('manualBack').onclick=()=>{$('manual').hidden=true}
 function panel(t,msg,label,fn){$('vMatch').hidden=mode!=='end'||isSim;$('analysisBtn').hidden=mode!=='end';$('hintToggle').hidden=mode!=='pause'&&mode!=='intro';$('openBook').hidden=mode!=='intro';$('readMe').hidden=mode!=='intro';$('review').hidden=mode!=='end'&&mode!=='pause';$('logs').hidden=$('review').hidden;$('rules').hidden=true;$('veil').hidden=false;$('title').textContent=t;$('info').innerHTML=msg;$('go').textContent=label;$('go').onclick=fn}
