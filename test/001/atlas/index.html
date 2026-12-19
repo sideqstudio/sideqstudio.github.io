@@ -192,7 +192,7 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 #atlas .line{display:flex;align-items:center;gap:1vw;margin-bottom:1vh}#atlas button{min-height:0;height:auto;padding:.45em .75em;background:#202d49;color:#eef5ff;border:1px solid #526183;border-radius:8px;font:inherit}#atlas .sel{color:#171933;background:#ffd36b}#atlas .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw}#atlas .card{padding:.4em;background:linear-gradient(#202746,#34466b)}#atlas .chosen{border:2px solid #ffd36b;color:#ffdb87}#atlas canvas{width:100%;height:min(36vh,17vw);object-fit:contain;display:block;image-rendering:pixelated}#atlas p{margin:.5em 0;color:#c9dbf5;font-size:.91em}#atlas small{color:#aebfdb}#atlas .grow{flex:1}
 @media(orientation:portrait){#atlas .grid{grid-template-columns:1fr 1fr}#atlas canvas{height:19vh}#atlas .line{flex-wrap:wrap}}
 </style>
-<section id=atlas><div class=line><b class=grow>병종 진화 도감　<small>외형 시안 Ⅱ</small></b><button id=slowArt>느리게</button><button id=showPeak>초월 보기</button><button id=editLab>자유 편성</button><button class=sel id=goBattle>바로 전투 ⚔</button></div>
+<section id=atlas><div class=line><b class=grow>병종 진화 도감　<small>외형 시안 Ⅲ</small></b><button id=slowArt>느리게</button><button id=showPeak>초월 보기</button><button id=editLab>자유 편성</button><button class=sel id=goBattle>바로 전투 ⚔</button></div>
 <div class=line id=types></div><div class=grid id=tiles></div><p id=desc></p><p id=peakDesc></p><small>선택한 진화로 양쪽 12명씩 출격 · 같은 편성, 같은 강화 · 초월은 도감에서만 미리 봐요.</small></section>
 <script>
 const newArt=(()=>{
@@ -210,15 +210,26 @@ function knight(i,t,red,id,n,wind,u){
  let w=S(t*7),h=i===3
  const P=poly,D=disk,B=box
  if(h){
+ g.save();g.scale(1.28,1.13)
+ let hide=id===10?'#be5634':id===11?'#eac68d':id===12?'#394969':steel
  for(let k of [-1,1])for(let j of [-1,1])local(k*13,-14,k*.25+j*w*.35,()=>{P(ink,-4,-1,3,-1,2,16,-2,16);B(-2,1,3,10,steel);B(-2,11,4,2,gold)})
  P(ink,-13,-24,-26,-20,-33,-6,-23,-13,-19,-10,-11,-19);P(white,-16,-23,-26,-19,-30,-11)
  P(ink,-23,-22,-12,-29,7,-23,15,-39,25,-42,23,-36,34,-25,31,-18,21,-21,15,-10,-14,-9,-22,-14)
- P(steel,-21,-21,-13,-27,12,-21,16,-34,22,-38,31,-25,29,-21,21,-25,14,-13,-15,-12)
+ P(hide,-21,-21,-13,-27,12,-21,16,-34,22,-38,31,-25,29,-21,21,-25,14,-13,-15,-12)
  P(white,8,-24,13,-39,20,-38,15,-33,23,-34,30,-26,22,-29,16,-19)
  P(b,-17,-23,8,-24,4,-11,-10,-6,-16,-12);P(a,-15,-22,3,-20,-9,-9);P(gold,-16,-15,-10,-9,5,-14,-10,-6);B(22,-31,4,2,ink);B(28,-24,4,2,gold)
  if(id===12){P(ink,9,-37,23,-41,36,-26,28,-19,16,-23);P(steel,11,-36,21,-39,33,-26,27,-22);B(20,-32,9,2,gold);B(-19,-21,25,8,navy);B(-18,-20,19,2,white)}
+ P(ink,14,-34,16,-47,21,-39,24,-46,25,-35)
+ P(hide,14,-32,17,-42,20,-36,24,-41,24,-32)
+ P(ink,13,-38,6,-34,10,-32,4,-27,12,-29)
+ B(22,-33,5,3,ink);B(23,-33,2,1,white);B(29,-28,2,6,bronze)
+ P(a,-18,-21,-4,-21,-9,-8,-15,-11);B(-15,-20,3,8,gold)
+ if(id===12){P(navy,-24,-24,-10,-26,2,-20,-6,-9,-24,-13);for(let j=0;j<3;j++)B(-23+j*6,-22,4,10,steel)}
+ if(id===10)P(gold,19,-36,29,-50,24,-36)
+ if(id===11)P(white,-15,-20,-37,-30,-28,-19,-36,-15,-16,-14)
+ g.restore()
  }else for(let k of [-1,1])local(k*5,-11,k*(.19+w*.18),()=>{B(-4,-3,8,14,ink);B(-2,1,5,6,navy);B(-2,2,5,2,gold);B(-2,8,8,3,ink)})
- local(u*4,(h?-20:0)+Math.round(w),u*.09,()=>{
+ local(u*4,(h?-25:0)+Math.round(w),u*.09,()=>{
  let f=S(t*6)*3
  P(ink,-4,-30,-19,-27,-32,-15+f,-24,-15+f,-32,-6+f,-17,-8,-22,-2,3,-9)
  P(b,-6,-29,-20,-24,-28,-16+f,-17,-18,-28,-8+f,-6,-12)
@@ -285,8 +296,8 @@ local(ax,ay,0,()=>{
  else{P(gold,-10,-31,-3,-17,3,-17,10,-31,0,-21);glow(0,-28,19,'#bc44ff');D(0,-28,6,m);star(0,-28,9,white)}
  })
  }else{
- local(0,0,(id===10?1.12:id===7?.89:.66)*(1-u)+1.55*u-wind*.22,()=>{
- let L=id===10?54:h?44:48
+ local(0,0,(id===10?1.23:id===12?.96:.66)*(1-u)+1.55*u-wind*.22,()=>{
+ let L=id===10?51:h?44:48
  if(id!==11){B(-3,-L+10,6,L+6,ink);B(-1,-L+9,3,L+5,gold)}
  if(id===11){P(white,-3,0,-8,-28,-1,-45,6,-33,3,0);P(steel,0,-3,0,-39,5,-32);B(-8,-3,16,3,gold)}
  else{
@@ -431,14 +442,62 @@ function wizard(r,t,u){
 }
 const tones=['','#ff603b','#ffe793','#70d8ff','#99ff88','#ff95ed','#ffc673','#ffb256','#96ffea','#c4cbff','#ffaf36','#81ffd1','#81acff','#ff753b','#d6a0ff','#79efff']
 const cache=new Map()
-function portrait(i,id,s,n,peak){
- const key=[i,id,s,n,peak].join('/')
+function ranger(id,s,n,fieldMode){
+ const P=poly,B=box,team=s?'#ff3441':'#168aff',shade=s?'#9a143c':'#233db2',hunt=id===4
+ let load=ramp(n,13,24)-ramp(n,25,29),push=ramp(n,24,29)-ramp(n,32,41),bob=Math.round(S(n*.4))
+ function arm(x,y,X,Y,w,c){
+ local(x,y,Math.atan2(Y-y,X-x),()=>{let len=Math.hypot(X-x,Y-y);B(0,-w/2-1,len,w+2,ink);B(0,-w/2,len,w,c);B(1,-w/2,len-1,1,white)})
+ }
+ function fist(x,y){disk(x,y,5,ink);disk(x,y,3,steel);B(x-2,y-2,5,2,white)}
+ function dart(x,y,a){local(x,y,a,()=>{B(-24,-2,53,5,ink);B(-23,-1,50,2,'#f59c40');P(ink,23,-6,40,0,23,6);P(white,25,-4,38,0,25,4);P(steel,26,0,36,0,26,4);B(19,-3,5,6,gold);P(team,-23,-1,-30,-5,-27,0,-30,5,-23,2)})}
+ for(let k of [-1,1]){arm(0,-14,k*(hunt?12:9),-4,7,navy);B(k*10-4,-5,13,6,ink);B(k*10-3,-5,10,2,bronze)}
+ local(4*push-3*load,bob+(hunt?2:0),0,()=>{
+ if(!hunt)for(let j=0;j<(n>=29&&n<37?3:2);j++)local(-14-j*3,-24,-.28-j*.15,()=>{B(-2,-23,4,37,ink);B(-1,-23,2,37,wood);P(white,-5,-23,0,-37,5,-23);B(-3,-24,6,3,gold)})
+ P(ink,-10,-32,-31,-11,-39,-6,-15,-9,-19,-3,10,-11,10,-28)
+ P(shade,-10,-30,-33,-8,-10,-13,3,-10);P(team,-9,-30,-24,-14,-7,-19,9,-11)
+ B(-10,-28,21,19,ink);B(-8,-26,17,14,hunt?'#246a51':'#9b4b35');B(-9,-15,19,3,gold)
+ disk(0,-37,13,ink);B(1,-37,10,2,sun);B(6,-37,2,2,ink)
+ if(hunt){
+ P(ink,-29,-25,-22,-47,-8,-58,10,-52,18,-40,1,-40,-13,-27)
+ P('#17614f',-26,-28,-19,-46,-7,-55,8,-50,15,-42,-5,-42)
+ P('#59c579',-18,-46,-7,-55,9,-49,-7,-51);P(gold,-5,-42,8,-47,16,-42)
+ B(-13,-33,22,6,shade);B(-12,-33,21,2,team);disk(7,-37,4,bronze);disk(7,-37,3,'#67ffbd');B(7,-39,2,2,white)
+ P('#a0f69a',-14,-46,-34,-58,-28,-47,-15,-42)
+ let x=23+load*6,y=-28,h=x-14-(ramp(n,13,24)-ramp(n,27,29))*22+push*10
+ arm(0,-24,x,y,6,team)
+ for(let k of [-1,1]){
+ let end=y+k*34
+ arm(x,y,x+8,y+k*17,4,bronze);arm(x+8,y+k*17,x-4,end,4,gold)
+ P(white,x-4,end,h,y,h+1.5,y)
+ P('#79ffb4',x+6,y+k*13,x+13,y+k*20,x-6,end)
+ }
+ if(n<33){let p=h+Math.max(0,n-29)*14;B(p,y-2,41,2,white);P('#92ffb1',p+39,y-6,p+49,y-1,p+39,y+4)}
+ arm(-9,-20,h,y,5,navy);fist(h,y);fist(x,y)
+ if(load>.7)star(x+12,y,6,'#abff89')
+ }else{
+ P(ink,-14,-38,-11,-49,0,-54,14,-48,16,-39)
+ P('#d17138',-12,-40,-9,-48,1,-52,13,-46,14,-40)
+ B(-14,-44,30,4,gold);B(-12,-40,4,11,steel);P(team,-6,-49,-21,-58,-16,-50,-24,-48)
+ arm(3,-24,13,-18,6,team);disk(11,-18,10,ink);disk(11,-18,8,gold);disk(11,-18,6,shade);star(11,-18,6,sun)
+ let reload=ramp(n,32,37),ready=ramp(n,37,41),x=9-32*load+15*push-28*reload+28*ready,y=-28-33*load-10*push-7*reload+7*ready
+ let angle=-1.07+.98*load+.85*push-1.87*reload+1.87*ready
+ if(n>=24&&n<29){let p=(n-24)/5;x=-23+47*p;y=-61+23*p-6*S(pi*p);angle=-.09-.13*p}
+ if(n>=32){x=24-42*reload+27*ready;y=-38+17*reload-7*ready-25*S(ready*pi);angle=-.22-1.86*reload+1.01*ready}
+ if(n<29||n>=37)dart(x,y,angle)
+ if(n>=29&&n<36&&!fieldMode){let p=(n-29)/7;dart(24+p*90,-38-14*p+15*p*p,-.22+.4*p)}
+ arm(-7,-24,x,y,6,team);fist(x,y)
+ }
+ })
+}
+function portrait(i,id,s,n,peak,fieldMode=false){
+ const key=[i,id,s,n,peak,fieldMode].join('/')
  if(cache.has(key))return cache.get(key)
  let v=document.createElement('canvas');v.width=148;v.height=112;g=v.getContext('2d');g.translate(65,94)
  let t=n/30,f=tones[id]||gold,b=s?'#ea3345':'#186af7',P=poly,B=box,u=ramp(n,24,30)-ramp(n,32,41)
  tier=peak?2:1
  if(peak&&id!==13&&id!==15){rune(0,0,30,t,f);glow(-6,-25,38,f);for(let j=0;j<7;j++)star(30*S(j*7+t),-((t*25+j*13)%66),3,sun)}
- if(id===13||id===15)wizard(id===13,t,u)
+ if(id===4||id===7)ranger(id,s,n,fieldMode)
+ else if(id===13||id===15)wizard(id===13,t,u)
  else if(i===0)champion(n,s,t,id)
  else knight(i,t,s,id,n,ramp(n,16,24)-ramp(n,24,30),u)
  if(i===4&&id){B(-6,-16,11,5,b);B(-5,-15,9,1,white)}
@@ -1301,7 +1360,7 @@ if(holdingWing||d>(a.ev===4?sniperRange:a.ev===7?76:q[4])){
  a.moveX=vx*speed;a.moveY=vy*speed
 }else if(a.cd<=0){
 a.swing=6;a.dir=dx>=0?1:-1
-a.cd=(a.cd> -speedFactor?a.cd:0)+[21,28,24,26,36][a.i];const life=[7,8,6,7,8][a.i];fx.push([a.x,a.y,dx,dy,life,life,a.i,!!(b&&a.i===3&&!a.charged&&b.i!==2),a.ev])
+a.cd=(a.cd> -speedFactor?a.cd:0)+[21,28,24,26,36][a.i];const life=a.ev===7?11:[7,8,6,7,8][a.i];fx.push([a.x,a.y,dx,dy,life,life,a.i,!!(b&&a.i===3&&!a.charged&&b.i!==2),a.ev])
 if(b){
 let impact=a.i===3&&!a.charged&&b.i!==2?16:0
 a.charged=true
@@ -1482,9 +1541,9 @@ function renderUnits(){
  for(const a of units.slice().sort((a,b)=>a.y-b.y)){
  const r=a.swing>0?a.dir:1-2*a.s,x=a.x+(a.swing>0?2*r:0),y=a.y
  const poseArt=a.swing>0?[23,26,29,31,34,38][6-a.swing]??30:Math.floor((step+a.spawn)/4)%16
- const artSize=a.i===3?.48:.55
+ const artSize=a.i===3?.52:.55
  if(a.i===4){box(x-8,y+5,16,4,"#142238");box(x-7,y+6,14,2,a.s?"#ff394d":"#27adff")}
- g.save();g.translate(x,y+6);g.scale(r*artSize,artSize);g.drawImage(newArt(a.i,a.ev||0,a.s,poseArt,false),-65,-94);g.restore()
+ g.save();g.translate(x,y+6);g.scale(r*artSize,artSize);g.drawImage(newArt(a.i,a.ev||0,a.s,poseArt,false,true),-65,-94);g.restore()
  if(a.ev&&step-a.spawn<14)box(x-5,y-12-(step-a.spawn),10,2,glow[a.ev])
  if(a.peak){box(x-5,y-14,10,2,"#ffcf28");box(x-1,y-17,3,4,"#fff4a0")}
  if(a.fire>=step)box(x+3,y-11-step%6,3,5,'#ff751e')
@@ -1515,6 +1574,14 @@ function renderCombatEffects(){
  for(const [x,y,dx,dy,l,m,i,charge,id] of fx){
   const f=(m-l)/(m-1),X=x+dx,Y=y+dy-5,r=dx>=0?1:-1
   g.globalAlpha=(crowded?.7:1)*Math.min(1,l/3)
+  if(id===7&&m===11){
+   if(m-l<2)continue
+   const u=(m-l-2)/8, sx=x+r*15, sy=y-15
+   const px=sx+(X-sx)*u,py=sy+(Y-sy)*u-38*u*(1-u)
+   g.save();g.translate(px,py);g.rotate(Math.atan2(Y-sy-38*(1-2*u),X-sx))
+   box(-13,-1,25,3,ink);box(-13,0,25,1,brass);box(8,-2,5,5,white);box(13,-1,3,3,white)
+   g.restore();continue
+  }
   if(id){
  const c=glow[id]
  if(id===14){
@@ -1873,7 +1940,7 @@ if(isSim&&Array.isArray(window.pendingPair)&&window.pendingPair.length===2&&wind
  decks=structuredClone(window.pendingPair);window.pendingPair=null
 }
 if(isSim)labBoot();else if(mission){$("returnLobby").textContent="‹ 지도";start()}else lobby()
-let indexArt=0,pickArt=1,highArt=false
+let indexArt=2,pickArt=1,highArt=false
 const basicArt=['검사','궁수','창병','기병','마법사']
 function infoArt(){
  Array.from($('tiles').children).forEach((el,i)=>el.className='card'+(pickArt===i?' chosen':''))
@@ -1891,7 +1958,7 @@ function groupArt(i){
  infoArt()
 }
 basicArt.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>groupArt(i);$('types').append(el)})
-groupArt(0)
+groupArt(2)
 $('showPeak').onclick=()=>{highArt=!highArt;$('showPeak').textContent=highArt?'연성 보기':'초월 보기'}
 function showArt(){labSetup();$('atlas').hidden=false}
 $('labOut').textContent='도감';$('labOut').onclick=showArt
