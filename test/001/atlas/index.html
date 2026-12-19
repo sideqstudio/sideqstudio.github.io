@@ -192,7 +192,7 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 #atlas .line{display:flex;align-items:center;gap:1vw;margin-bottom:1vh}#atlas button{min-height:0;height:auto;padding:.45em .75em;background:#202d49;color:#eef5ff;border:1px solid #526183;border-radius:8px;font:inherit}#atlas .sel{color:#171933;background:#ffd36b}#atlas .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw}#atlas .card{padding:.4em;background:linear-gradient(#202746,#34466b)}#atlas .chosen{border:2px solid #ffd36b;color:#ffdb87}#atlas canvas{width:100%;height:min(36vh,17vw);object-fit:contain;display:block;image-rendering:pixelated}#atlas p{margin:.5em 0;color:#c9dbf5;font-size:.91em}#atlas small{color:#aebfdb}#atlas .grow{flex:1}
 @media(orientation:portrait){#atlas .grid{grid-template-columns:1fr 1fr}#atlas canvas{height:19vh}#atlas .line{flex-wrap:wrap}}
 </style>
-<section id=atlas><div class=line><b class=grow>병종 진화 도감　<small>외형 시안</small></b><button id=showPeak>초월 보기</button><button id=editLab>자유 편성</button><button class=sel id=goBattle>바로 전투 ⚔</button></div>
+<section id=atlas><div class=line><b class=grow>병종 진화 도감　<small>외형 시안 Ⅱ</small></b><button id=slowArt>느리게</button><button id=showPeak>초월 보기</button><button id=editLab>자유 편성</button><button class=sel id=goBattle>바로 전투 ⚔</button></div>
 <div class=line id=types></div><div class=grid id=tiles></div><p id=desc></p><p id=peakDesc></p><small>선택한 진화로 양쪽 12명씩 출격 · 같은 편성, 같은 강화 · 초월은 도감에서만 미리 봐요.</small></section>
 <script>
 const newArt=(()=>{
@@ -205,9 +205,9 @@ function disk(x,y,r,f){g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,pi*2);g.fill()}
 function glow(x,y,r,f){if(!light)return;let a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,f);a.addColorStop(1,f+'00');disk(x,y,r,a)}
 function star(x,y,r,f){poly(f,x,y-r,x+1,y-1,x+r*.7,y,x+1,y+1,x,y+r,x-1,y+1,x-r*.7,y,x-1,y-1)}
 function local(x,y,a,fn){g.save();g.translate(x,y);g.rotate(a);fn();g.restore()}
-function knight(i,t,red){
+function knight(i,t,red,id,n,wind,u){
  let a=red?'#ff4252':'#228cff',b=red?'#922149':'#283bc3',e=red?'#ffb67a':'#74fcff',m=i===4?'#ed80ff':i===1?'#64ffbd':e
- let p=t%2.6,u=Math.max(0,S((p-1.1)*pi/.52))*(p>1.1&&p<1.62),w=S(t*7),h=i===3
+ let w=S(t*7),h=i===3
  const P=poly,D=disk,B=box
  if(h){
  for(let k of [-1,1])for(let j of [-1,1])local(k*13,-14,k*.25+j*w*.35,()=>{P(ink,-4,-1,3,-1,2,16,-2,16);B(-2,1,3,10,steel);B(-2,11,4,2,gold)})
@@ -216,6 +216,7 @@ function knight(i,t,red){
  P(steel,-21,-21,-13,-27,12,-21,16,-34,22,-38,31,-25,29,-21,21,-25,14,-13,-15,-12)
  P(white,8,-24,13,-39,20,-38,15,-33,23,-34,30,-26,22,-29,16,-19)
  P(b,-17,-23,8,-24,4,-11,-10,-6,-16,-12);P(a,-15,-22,3,-20,-9,-9);P(gold,-16,-15,-10,-9,5,-14,-10,-6);B(22,-31,4,2,ink);B(28,-24,4,2,gold)
+ if(id===12){P(ink,9,-37,23,-41,36,-26,28,-19,16,-23);P(steel,11,-36,21,-39,33,-26,27,-22);B(20,-32,9,2,gold);B(-19,-21,25,8,navy);B(-18,-20,19,2,white)}
  }else for(let k of [-1,1])local(k*5,-11,k*(.19+w*.18),()=>{B(-4,-3,8,14,ink);B(-2,1,5,6,navy);B(-2,2,5,2,gold);B(-2,8,8,3,ink)})
  local(u*4,(h?-20:0)+Math.round(w),u*.09,()=>{
  let f=S(t*6)*3
@@ -244,20 +245,61 @@ function knight(i,t,red){
  if(i===2)P(gold,-14,-34,0,-44,17,-34,0,-37)
  }
  D(-7,-22,7,ink);D(-7,-23,5,gold);D(-7,-23,3,a);B(-9,-26,4,2,white)
- local(10,-18,i===0?.28+u*1.25:i===4?.12+u*.48:i===1?0:.59+u*.96,()=>{
- if(i===0){
- P(ink,-5,2,-5,-25,0,-36,5,-25,5,2);P(white,-3,0,-3,-25,0,-33,3,-25,3,0);P(steel,0,-29,3,-24,3,-2,0,-4);B(-8,-3,17,3,gold);star(0,-3,4,e)
- }else if(i===1){
- for(let k of [-1,1]){g.save();g.scale(1,k);P(ink,0,0,4,15,-7,25,0,14,-4,0);P(gold,0,0,2,15,-5,22,0,13,-2,0);P(white,-6,22,-12+u*10,0,-11+u*10,0);g.restore()}
- B(-13+u*16,-1,29,2,m);P(white,14+u*16,-4,22+u*16,0,14+u*16,4)
- }else if(i===4){
- B(-2,-22,4,36,bronze);B(-1,-22,1,36,gold);P(gold,-10,-31,-3,-17,3,-17,10,-31,0,-21);glow(0,-28,19,'#bc44ff');D(0,-28,6,m);star(0,-28,9,white)
- }else{
- B(-2,-33,4,46,ink);B(-1,-30,2,43,gold);P(ink,-6,-29,0,-47,6,-29,0,-24);P(white,-4,-29,0,-44,4,-29,0,-26);P(steel,0,-43,4,-29,0,-26);P(a,-1,-25,-16,-20,-10,-19,-15,-14,0,-19);B(-3,-26,6,3,gold)
- }
- D(0,0,4,ink);D(0,-1,3,steel);B(-2,-3,4,1,white)
+const accent=tones[id]||e
+if(id===4){
+ P('#164235',-9,-43,-28,-30,-20,-15,-10,-29);P('#48ad61',-12,-43,-23,-33,-9,-38)
+ B(0,-35,13,5,ink);B(6,-34,6,2,accent);B(10,-35,1,4,sun)
+}
+if(id===5){for(let k of [-1,1])P(accent,0,-40,k*18,-59,k*11,-38);B(-9,-41,21,3,'#843fb8');star(2,-40,5,white)}
+if(id===6||id===9||id===12){
+ P(ink,-14,-33,-9,-49,4,-53,14,-43,16,-34)
+ P(navy,-12,-36,-7,-47,4,-51,13,-39);P(steel,-8,-45,3,-50,10,-44)
+ B(-12,-39,27,3,accent);B(3,-49,3,12,gold)
+ for(let j=0;j<3;j++){B(-15,-25+j*5,16,5,navy);B(-15,-25+j*5,16,2,steel);B(-13,-25+j*5,2,2,white)}
+}
+if(id===7)for(let j=0;j<3;j++)local(-15+j*3,-20,-.45+j*.14,()=>{B(-2,-24,3,36,wood);P(accent,-5,-21,0,-32,4,-21);B(-2,-22,4,2,sun)})
+if(id===8){P(gold,-14,-37,-15,-52,0,-42,12,-52,14,-37);B(-10,-40,21,3,navy);star(1,-40,6,accent)}
+if(id===10){P('#af311e',-1,-43,-11,-61,-39,-59+f,-19,-52,-33,-43,-10,-47);P(accent,-9,-51,-33,-57+f,-14,-58);B(-5,-47,7,3,gold)}
+if(id===11)for(let j=0;j<4;j++)P(j%2?white:accent,-9,-28+j*3,-39+j*5,-43+j*7,-21,-23+j*3)
+if(id===14){for(let j=-1;j<=1;j++)P(accent,-6,-38,j*17,-65+Math.abs(j)*6,8,-38);B(-10,-41,22,4,navy);star(2,-39,6,gold)}
+let ax=14+u*(i===1?3:9),ay=-19-(h?2:0)-wind*5
+P(ink,0,-24,ax,-5+ay,ax,ay+5,0,-14);B(3,ay-2,ax-3,4,steel)
+local(ax,ay,0,()=>{
+ if(i===1){
+ let cross=id===6,long=id===4,magic=id===5,L=cross?16:long?32:23,draw= (cross?16:9+wind*9)*(1-u)
+ for(let k of [-1,1])local(0,0,0,()=>{
+ g.scale(1,k)
+ P(white,-4,L,-draw,0,2-draw,0)
+ P(ink,-4,0,4,0,6,L*.63,-6,L+2,-2,L*.5)
+ P(cross?steel:magic?accent:gold,-2,0,2,0,4,L*.6,-5,L,0,L*.53)
+ P(sun,2,2,4,L*.6,1,L*.7)
+ if(magic){P('#9c5ee9',2,3,11,14,-4,28,5,14);star(-4,L,5,white)}
  })
- if(!i){P(ink,-19,-26,0,-26,1,-10,-9,-2,-19,-10);P(gold,-17,-24,-2,-24,-2,-11,-9,-5,-17,-11);P(b,-15,-22,-4,-22,-4,-12,-9,-8,-15,-12);star(-10,-16,7,sun)}
+ if(cross){B(-24,-4,36,10,ink);B(-22,-2,33,6,wood);B(-18,-3,29,2,gold);B(-10,2,7,6,bronze)}
+ if(n<34){let X=-draw+Math.max(0,n-30)*8;B(X,-2,31,2,magic?accent:white);P(white,X+28,-5,X+37,-1,X+28,3)}
+ if(!cross){B(-draw-6,0,6,5,navy);B(-draw-6,0,5,2,white)}
+ }else if(i===4){
+ local(0,0,.1-wind*.3+u*.89,()=>{
+ B(-2,-22,5,36,bronze);B(-1,-22,2,36,gold)
+ if(id===14){P(gold,-11,-34,-2,-14,12,-34,0,-21);glow(0,-30,18,accent);P(white,8,-46,-8,-30,1,-30,-6,-16,11,-34,3,-34)}
+ else{P(gold,-10,-31,-3,-17,3,-17,10,-31,0,-21);glow(0,-28,19,'#bc44ff');D(0,-28,6,m);star(0,-28,9,white)}
+ })
+ }else{
+ local(0,0,(id===10?1.12:id===7?.89:.66)*(1-u)+1.55*u-wind*.22,()=>{
+ let L=id===10?54:h?44:48
+ if(id!==11){B(-3,-L+10,6,L+6,ink);B(-1,-L+9,3,L+5,gold)}
+ if(id===11){P(white,-3,0,-8,-28,-1,-45,6,-33,3,0);P(steel,0,-3,0,-39,5,-32);B(-8,-3,16,3,gold)}
+ else{
+ if(id===10){P(b,-8,-6,0,-L,8,-6);P(accent,0,-L,7,-6,0,-9)}
+ if(id===9||id===12)P(steel,-12,-L+4,-5,-L+19,9,-L+21,13,-L+5,2,-L+12)
+ P(ink,-7,-L+12,0,-L-2,7,-L+12,0,-L+19);P(white,-5,-L+12,0,-L,5,-L+12,0,-L+16);P(steel,0,-L,5,-L+12,0,-L+16)
+ B(-4,-L+16,9,3,accent);P(a,-2,-L+18,-19,-L+24,-11,-L+25,-15,-L+30,0,-L+21)
+ }
+ })
+ }
+ D(0,1,5,ink);D(0,0,4,steel);B(-3,-3,6,2,white)
+})
+if(id===8){P(gold,-21,-33,1,-33,0,-11,-10,-2,-21,-11);P(b,-19,-31,-1,-31,-3,-12,-10,-5,-19,-12);star(-10,-20,10,accent)}
  if(u>.2&&light){glow(27,-23,20,m);if(!i){g.beginPath();g.arc(8,-19,32,-1.8,u*1.8-1.15);g.strokeStyle=white;g.lineWidth=2;g.stroke()}for(let j=0;j<6;j++)star(29+10*C(j*4+u),-22+15*S(j*4+u),2+u*2,white)}
  })
 }
@@ -270,10 +312,10 @@ function shape(f,...v){
  cuts.sort((a,b)=>a-b);for(let k=0;k<cuts.length;k+=2)box(cuts[k],y,cuts[k+1]-cuts[k],1,f)
  }}
 const ramp=(n,a,b)=>Math.max(0,Math.min(1,(n-a)/(b-a)))
-function champion(n,red,t){
+function champion(n,red,t,id){
  let F=shape,B=box,a=red?'#ff3b46':'#1b7aff',b=red?'#a21741':'#3535ae',d=red?'#5e1840':'#241965',e=red?'#ffae64':'#61fdff',s='#5878a4',z='#c5e8ff'
- const wind=ramp(n,9,24)-ramp(n,24,30),strike=ramp(n,24,31)-ramp(n,39,54),swing=ramp(n,25,33)-ramp(n,37,55),block=ramp(n,82,90)-ramp(n,99,110),hurt=ramp(n,90,93)-ramp(n,94,108)
- let x= Math.round(-6*wind+30*strike-6*hurt),y=Math.round(3*wind+4*strike+4*block+S(t*5)),w=Math.round(3*S(t*6)),f=Math.round(4*C(t*5))
+ const wind=ramp(n,16,24)-ramp(n,24,30),strike=ramp(n,24,31)-ramp(n,33,41),swing=ramp(n,25,33)-ramp(n,33,41),block=ramp(n,82,90)-ramp(n,99,110),hurt=ramp(n,90,93)-ramp(n,94,108)
+ let x= Math.round(-6*wind+10*strike-6*hurt),y=Math.round(3*wind+4*strike+4*block+S(t*5)),w=Math.round(3*S(t*6)),f=Math.round(4*C(t*5))
  local(x,0,0,()=>{
  for(let k of [-1,1])local(k*(8+strike*4),-16,0,()=>{
  F(ink,-6,-6,6,-7,6,8,12,12,12,16,-7,16);F(s,-5,-4,4,-5,4,6,-3,10);F(z,-5,-4,4,-5,3,-1,-4,4);B(-4,6,8,2,gold);B(-4,12,13,2,navy);B(4,11,5,2,steel)
@@ -301,12 +343,45 @@ function champion(n,red,t){
  disk(-11,-40,5,bronze);disk(-11,-41,4,gold);disk(-11,-41,2,a)
  })
  B(-16,-32,24,4,b);B(-14,-32,20,2,a)
- let angle=.42-.65*wind+1.68*swing-.65*block
- local(17+strike*7,-23-wind*16-block*7,angle,()=>{
- poly(ink,-6,-1,-7,-37,0,-50,7,-37,6,-1);poly(white,-4,-4,-5,-36,0,-47,5,-36,4,-4);poly(steel,0,-45,4,-36,3,-4,0,-8);poly(e,-3,-8,0,-42,1,-7)
- B(-2,-2,5,14,bronze);B(-3,9,7,3,gold);poly(gold,-12,-9,0,-5,12,-9,9,-3,0,0,-9,-3);star(0,-5,4,white);disk(0,1,5,ink);disk(0,0,4,s);B(-3,-3,6,2,z)
+ if(id===1){
+ for(let k of [-1,1]){F(ink,k*7,-46,k*22,-51,k*26,-67,k*16,-56,k*8,-56);F(gold,k*9,-48,k*20,-52,k*24,-64,k*16,-54,k*9,-54);F(sun,k*19,-53,k*24,-64,k*16,-54)}
+ F('#9e3026',-16,-30,-25,-19,-13,-21,-9,-12,-2,-23,11,-27);F('#ffab53',-20,-23,-10,-34,5,-28,-7,-26,-12,-21)
+ B(0,-42,12,3,'#ff6028')
+ }
+ if(id===2){g.strokeStyle=sun;g.lineWidth=2;g.beginPath();g.ellipse(0,-65,16,4,0,0,7);g.stroke();for(let j=0;j<4;j++)F(j%2?z:white,-10,-34+j*4,-41+j*4,-49+j*8,-28,-32+j*5)}
+ if(id===3){B(-14,-40,31,3,navy);for(let k=0;k<4;k++)B(1+k*4,-39,2,8,steel)}
+ let angle=id===1?.26-.83*wind+1.40*swing:id===3?.5+1.08*swing:.42-.65*wind+1.68*swing
+ let hx=16+strike*6,hy=-22-wind*13
+ F(ink,1,-25,hx,hy-6,hx,hy+6,1,-15);F(s,3,-24,hx,hy-4,hx,hy+3,3,-17)
+ local(hx,hy,angle,()=>{
+ if(n>=26&&n<=35){
+ local(0,0,0,()=>{
+ let R=id===1?44:47,T=id===1?'#ff8431':id===2?gold:e
+ for(let j=0;j<16;j++){
+ g.globalAlpha=(1-ramp(n,31,36))*(1-j/16)
+ let A=-pi/2-.09*j,L=R-6+j*.35
+ poly(j<4?white:T,C(A)*R,S(A)*R,C(A-.11)*R,S(A-.11)*R,C(A-.11)*L,S(A-.11)*L,C(A)*L,S(A)*L)
+ }
  })
- local(-13+block*33-strike*5,-21-block*6,0,()=>{
+ }
+ if(id===1){
+ B(-4,-45,8,64,ink);B(-2,-45,4,62,bronze);B(-2,-41,1,58,gold)
+ for(let k of [-1,1])local(0,-34,0,()=>{
+ g.scale(k,1)
+ F(ink,0,-6,19,-17,24,-4,22,9,16,18,0,6)
+ F(s,1,-4,18,-14,22,-3,20,9,16,15,1,4)
+ F(white,18,-14,22,-3,20,9,16,15,17,4)
+ F('#ee4b26',2,-3,15,-10,14,9,2,3);F(gold,4,-1,12,-6,11,3)
+ })
+ disk(0,-34,6,ink);star(0,-34,7,gold)
+ for(let j of [0,11]){disk(0,j,6,ink);disk(0,j,4,s);B(-3,j-3,6,2,z)}
+ }else{
+ if(id===2){glow(0,-25,25,gold);B(-2,-41,4,37,sun)}
+ poly(ink,-6,-1,-7,-37,0,-50,7,-37,6,-1);poly(white,-4,-4,-5,-36,0,-47,5,-36,4,-4);poly(steel,0,-45,4,-36,3,-4,0,-8);poly(id===2?gold:e,-3,-8,0,-42,1,-7)
+ B(-2,-2,5,14,bronze);B(-3,9,7,3,gold);poly(gold,-12,-9,0,-5,12,-9,9,-3,0,0,-9,-3);star(0,-5,4,white);disk(0,1,5,ink);disk(0,0,4,s);B(-3,-3,6,2,z)
+ }
+ })
+ if(id!==1)local(-13+(id===3?24:-4)*strike,-21,0,()=>{if(id===3){F(ink,-19,-22,16,-22,18,17,0,23,-19,18);F(steel,-17,-20,14,-20,16,15,0,21,-17,16);F(b,-14,-18,11,-18,13,13,0,18,-14,14);B(-4,-19,6,35,gold);B(-15,-6,28,5,gold);star(-1,-4,9,white);return}
  F(ink,-15,-12,0,-17,15,-12,13,9,0,20,-13,9)
  F(bronze,-13,-11,0,-15,13,-11,11,8,0,18,-11,8);F(gold,-13,-11,0,-15,13,-11,10,7,0,15,-10,7)
  F(d,-10,-9,0,-12,10,-9,8,6,0,13,-8,6);F(b,-9,-8,0,-11,0,12,-7,5);F(a,-8,-8,0,-10,9,-8,-8,-3)
@@ -315,12 +390,7 @@ function champion(n,red,t){
  })
  })
  })
- if(n>=26&&n<=36){
- let end=-2.5+2.96*ramp(n,25,33)
- local(x+24,-21+y,0,()=>{g.globalAlpha=1-ramp(n,31,37)
- for(let j=0;j<22;j++){let A=end-j*.095,R=49-j*.42;poly(j<6?white:e,C(A)*R,S(A)*R,C(A-.12)*(R-.4),S(A-.12)*(R-.4),C(A-.12)*(R-8+j*.36),S(A-.12)*(R-8+j*.36),C(A)*(R-8+j*.36),S(A)*(R-8+j*.36))}
- })
- }
+
 }
 let tier=1
 function rune(x,y,R,t,f){
@@ -365,26 +435,12 @@ function portrait(i,id,s,n,peak){
  const key=[i,id,s,n,peak].join('/')
  if(cache.has(key))return cache.get(key)
  let v=document.createElement('canvas');v.width=148;v.height=112;g=v.getContext('2d');g.translate(65,94)
- let t=n/30,f=tones[id]||gold,b=s?'#ea3345':'#186af7',P=poly,B=box,u=Math.max(0,1-Math.abs(n-30)/6)
+ let t=n/30,f=tones[id]||gold,b=s?'#ea3345':'#186af7',P=poly,B=box,u=ramp(n,24,30)-ramp(n,32,41)
  tier=peak?2:1
  if(peak&&id!==13&&id!==15){rune(0,0,30,t,f);glow(-6,-25,38,f);for(let j=0;j<7;j++)star(30*S(j*7+t),-((t*25+j*13)%66),3,sun)}
  if(id===13||id===15)wizard(id===13,t,u)
- else if(i===0)champion(n,s,t)
- else knight(i,(n<24?n/30:1.1+(n-24)*.52/12),s)
- let h=i===3?-20:0
- if(id===1){for(let k of [-1,1])P(f,k*9,-49,k*24,-62,k*20,-46,k*10,-42);local(17+u*15,-23,.3+u*1.3,()=>{P(ink,-14,-37,12,-44,17,-24,-11,-27);P(f,-12,-36,10,-41,14,-26,-9,-29);B(-2,-42,4,40,bronze)})}
- if(id===2){g.strokeStyle=sun;g.lineWidth=2;g.beginPath();g.ellipse(0,-66,16,4,0,0,7);g.stroke();for(let j=0;j<4;j++)P(white,-10,-34+j*4,-41+j*4,-49+j*8,-29+j*3,-34+j*5);star(-12,-19,11,gold)}
- if(id===3||id===8){let x=id===3?-22:-19;local(x,-19,0,()=>{P(ink,-15,-20,15,-20,15,10,0,21,-15,10);P(gold,-13,-18,13,-18,13,9,0,18,-13,9);P(b,-10,-15,10,-15,10,7,0,15,-10,7);star(0,0,12,f);B(-11,-14,22,2,white)})}
- if(id===4){P('#125546',-11,-42,-29,-28,-15,-6,-4,-27);P(f,-9,-42,-30,-55,-25,-44);B(3,-34,11,4,ink);B(8,-33,5,2,f);B(13,-23,24,2,gold);star(37,-22,5,white)}
- if(id===5){for(let k of [-1,1])P(f,15,-20,4,-20+k*31,21,-20+k*14);star(18,-20,8,white);P('#922d99',-8,-39,-22,-50,-16,-33)}
- if(id===6){B(0,-23,32,8,ink);B(0,-22,30,5,bronze);B(10,-22,19,2,gold);for(let k of [-1,1])P(steel,21,-20,13,-20+k*18,27,-20+k*8);B(18,-21,22,2,white)}
- if(id===7){for(let j=0;j<3;j++)local(-15+j*4,-22,-.4,()=>{B(-2,-30,3,39,wood);P(f,-5,-26,0,-37,4,-26)})}
- if(id===8){P(f,-15,-37,-12,-54,0,-43,11,-54,14,-38);star(0,-40,6,white)}
- if(id===9||id===12){local(0,h,0,()=>{P(navy,-17,-35,-10,-50,8,-50,16,-36);B(-12,-39,25,3,f);for(let j=0;j<3;j++){B(-17,-25+j*5,19,5,steel);B(-17,-25+j*5,19,1,white)}})}
- if(id===10){P(f,-4,-62,-14,-81,-43,-76,-24,-69,-36,-63);star(27,-36,7,sun)}
- if(id===11){for(let j=0;j<4;j++)P(f,-9,-28+j*3,-39+j*5,-43+j*7,-21,-23+j*3);P(white,9,-33,6,-50,17,-38)}
- if(id===12){P(ink,9,-37,23,-41,36,-26,28,-19,16,-23);P(steel,11,-36,21,-39,33,-26,27,-22);B(20,-32,9,2,gold);B(-19,-21,25,8,navy);B(-18,-20,23,2,f)}
- if(id===14){for(let j=-1;j<=1;j++)P(f,-6,-38,j*17,-63+Math.abs(j)*6,8,-38);P(white,26,-55,10,-33,19,-33,10,-16,33,-40,23,-40);star(2,-37,6,gold)}
+ else if(i===0)champion(n,s,t,id)
+ else knight(i,t,s,id,n,ramp(n,16,24)-ramp(n,24,30),u)
  if(i===4&&id){B(-6,-16,11,5,b);B(-5,-15,9,1,white)}
  cache.set(key,v);return v
 }
@@ -1425,7 +1481,7 @@ function renderOrders(){
 function renderUnits(){
  for(const a of units.slice().sort((a,b)=>a.y-b.y)){
  const r=a.swing>0?a.dir:1-2*a.s,x=a.x+(a.swing>0?2*r:0),y=a.y
- const poseArt=a.swing>0?26+(6-a.swing)*2:Math.floor((step+a.spawn)/4)%16
+ const poseArt=a.swing>0?[23,26,29,31,34,38][6-a.swing]??30:Math.floor((step+a.spawn)/4)%16
  const artSize=a.i===3?.48:.55
  if(a.i===4){box(x-8,y+5,16,4,"#142238");box(x-7,y+6,14,2,a.s?"#ff394d":"#27adff")}
  g.save();g.translate(x,y+6);g.scale(r*artSize,artSize);g.drawImage(newArt(a.i,a.ev||0,a.s,poseArt,false),-65,-94);g.restore()
@@ -1817,7 +1873,7 @@ if(isSim&&Array.isArray(window.pendingPair)&&window.pendingPair.length===2&&wind
  decks=structuredClone(window.pendingPair);window.pendingPair=null
 }
 if(isSim)labBoot();else if(mission){$("returnLobby").textContent="‹ 지도";start()}else lobby()
-let indexArt=0,pickArt=3,highArt=false
+let indexArt=0,pickArt=1,highArt=false
 const basicArt=['검사','궁수','창병','기병','마법사']
 function infoArt(){
  Array.from($('tiles').children).forEach((el,i)=>el.className='card'+(pickArt===i?' chosen':''))
@@ -1847,10 +1903,12 @@ $('goBattle').onclick=()=>{
  if(pickArt){d.e[indexArt]=3+pickArt;d.a[indexArt]=2}
  decks=[d,structuredClone(d)];$('atlas').hidden=true;$('waves').value='1';labRun(1)
 }
+let phaseArt=0,delayArt=65
+$('slowArt').onclick=()=>{delayArt=delayArt===65?155:65;$('slowArt').textContent=delayArt===65?'느리게':'기본 속도'}
 let stampArt=-100
 function animateArt(ms){
- if(!$('atlas').hidden&&ms-stampArt>=65){
- stampArt=ms;let n=Math.floor(ms/65)%42
+ if(!$('atlas').hidden&&ms-stampArt>=delayArt){
+ stampArt=ms;let n=phaseArt++%42
  Array.from($('tiles').children).forEach((el,j)=>{let c=el.firstElementChild.getContext('2d');c.clearRect(0,0,148,112);c.drawImage(newArt(indexArt,j?indexArt*3+j:0,0,n,highArt&&j>0),0,0)})
  }
  requestAnimationFrame(animateArt)
