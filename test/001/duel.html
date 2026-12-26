@@ -1,0 +1,559 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>카운터 크라운 · 친구 대전</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#234460,#080f20);color:#eaf3ff;font:700 clamp(12px,1.8vw,18px) system-ui;margin:0;min-height:100dvh;text-align:center}h1,b{color:#ffdb77}section{margin:auto;padding:3vh 2vw;max-width:820px}button,input,select{font:inherit;color:inherit;background:#193554;border:1px solid #54779d;border-radius:8px;padding:.65em;min-height:38px;cursor:pointer}input{width:10em}button:active,.on{background:#446889}button:disabled{opacity:.54}.gold{background:#ffd050;color:#12203a}article{border:1px solid #9a885b;background:#0b1d33dd;border-radius:16px;padding:3vh 1vw;margin:2vh 0}p{color:#b9d3ee}iframe{display:block;border:0;width:100%;height:calc(100dvh - 145px);pointer-events:none}header,nav{display:flex;align-items:center;justify-content:center;gap:.45vw;margin:4px auto}nav button{flex:1;padding:.36em}main{max-width:1300px;margin:auto}small{color:#bde2fe}#toast{position:fixed;top:19%;left:50%;transform:translateX(-50%);background:#071024de;color:#ffdc77;padding:10px;border-radius:10px;pointer-events:none;z-index:4}#toast:empty,[hidden]{display:none!important}a{color:#ffe199}h1{margin:0}#tools{position:fixed;bottom:54px;left:4%;width:92%;padding:10px;background:#09182ef5;border:1px solid #f2c660;border-radius:10px}#tools button{margin:4px}#msg{color:#ffc771}
+</style>
+<div id=toast></div><section id=home><h1>♛ 친구 대전</h1><p>온라인 베타 · 방 유지 1시간 · 연습 경기 · 랭킹과 XP 제외</p>
+<input id=nick maxlength=10 placeholder="닉네임" autocomplete=off>
+<article id=create><select id=speed><option value=1>1배속</option><option selected value=2>2배속</option><option value=3>3배속</option></select>
+<select id=goal><option value=1>단판</option><option value=2>3판 2선승</option></select> <button class=gold id=make>방 만들기</button></article>
+<article><input id=code inputmode=numeric maxlength=8 placeholder="방 번호 8자리"> <button id=join>입장</button></article><a href="./">로비로</a></section>
+<section hidden id=room><h1 id=state></h1><p id=rules></p><article id=teams></article>
+<button id=share>초대 링크 공유</button> <button class=gold id=ready>준비</button> <button id=leave>방 나가기</button>
+<p>준비를 누르면 경기 조건에 동의해요. 무승부는 재경기예요.</p></section>
+<main id=match hidden><header><b id=ally></b> <span id=clock></span> <b id=enemy></b> <button id=emoji>😄</button><button id=give>항복</button></header>
+<iframe id=field src="./field.html" title="전투"></iframe><nav><b id=money></b><button id=up>본성</button><button id=mix>연성</button><button id=sell>판매</button><button id=ult>필살기</button><button id=order>전술</button></nav><nav id=buy></nav><div hidden id=tools></div></main>
+<script>function Battle(seed0=17){
+const noop=()=>{},$=()=>({}),feedbackFX=new Proxy({},{get:()=>noop}),crownFX={start:noop},hud=noop,say=noop,remember=noop,quietFX={matches:true},isSim=false,lesson=0,shownHints=new Set(),hints=false,dt=1/30,timed=true,END=10800
+let collecting=false,usedUlt=false
+function deploy(){waveStart()}
+let seed,rolls=[]
+function rand(s){return (rolls[s]=((rolls[s]??seed)*1664525+1013904223)>>>0)/4294967296}
+seed=123;
+const types=[['검사',60,140,19,23,60,2,3],['궁수',60,74,20,128,60,0,2],['창병',50,108,18,32,60,3,3],['기병',65,180,28,23,84,1,2],['마법사',90,78,25,102,55,0,2]]
+const sniperRange=types[1][4]*1.1
+let units,fx,hp,gold,lineup,step,rate,mode,acc,last,since,frames,kills,wave
+const costs=[150,200,250,300,400],branches=['군사','방어','경제','마법','생산'],tints=['#ff9780','#91cfff','#ffd651','#e0a2ff','#96e695']
+const perks=[
+ ['병력 공격력 +5%','병력 공격력 총 +10%','병력 공격 속도 +15%'],
+ ['신규 병력 체력 +5%','신규 병력 체력 총 +15%','병력 받는 피해 −10%'],
+ ['매초 +1G','연성 100G','공격력·출격 체력 +5% · 보유 100G당 +1% (최대 10%)'],
+ ['15% 마력 폭발 · 주 대상 150% + 주변 2명 각 25%','마력 폭발 확률 25%','필살기 +1회 · 사용 간격 30초'],
+ ['생산 슬롯 13칸','생산 슬롯 14칸','강화 후 3차례 출격마다 무작위 두 칸 추가 출격']]
+let tech,extra,ready,pick
+const total=s=>tech[s].reduce((a,b)=>a+b,0), cap=s=>12+Math.min(2,tech[s][4])
+const wealth=s=>tech[s][2]===3?Math.min(10,5+Math.floor(gold[s]/100))/100:0
+const power=s=>1+Math.min(2,tech[s][0])*.05+wealth(s)
+const refund=i=>Math.floor(types[i][1]*60/100)
+function upgrade(s,i){
+ const cost=costs[total(s)]
+ if(cost===undefined||gold[s]<cost||!(tech[s][i]<3))return false
+ gold[s]-=cost
+ if(!s)feedbackFX.cue(0);eventAt(s,branches[i]+' '+(tech[s][i]+1)+'단계');if(++tech[s][i]===3&&i===3)charges[s]++
+ return true
+}
+function hitUnit(a,b,d,magic=false){
+ if(b.ev===12&&magic)d*=b.peak?.45:.6
+ if(!magic&&b.ev===3&&(a.i===1||a.ev===7))d*=b.peak?.55:.65
+ if(!magic&&b.ev===9&&a.i===3)d*=b.peak?.45:.6
+ if(b.guarded)d*=.9
+ if(collecting){const credits=b.credits??={},name=a?tag(a):'화염술사';credits[name]=(credits[name]||0)+d}
+ if(collecting&&d>(b.topHit||0)){b.topHit=d;b.source=a?tag(a):"화염술사"}
+ hurt(b,d)
+ return Math.min(b.h,d*reduction(b.s))
+}
+function special(a,b,d){
+ const id=a.ev
+ if(id===2)a.heal=d*(a.peak?.25:.15)
+ if(id===13){if(!b.fire||b.fire<step)b.burnTick=step+30;b.fire=step+(a.peak?150:90)}
+ if(id===15)b.chill=step+(a.peak?90:60)
+ if(id===14){
+  let last=b,seen=[b]
+  for(const n of (a.peak?[7,5]:[3,2])){
+   let pick=null,best=58**2
+   around(last,58,u=>{if(u.s===b.s&&!seen.includes(u)&&dist2(last,u)<=best){pick=u;best=dist2(last,u)}})
+   if(!pick)break
+   hitUnit(a,pick,n,true);fx.push([last.x,last.y,pick.x-last.x,pick.y-last.y,8,8,4,false,14,,,,,last,pick,0,0,seen.length])
+   seen.push(pick);last=pick
+  }
+ }
+ if(id===5&&++a.shots%(a.peak?3:4)===0){
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1
+  const extra=units.filter(u=>u.s===b.s&&u.h>0&&u!==b&&(u.x-b.x)*dx+(u.y-b.y)*dy>0&&Math.abs((u.x-b.x)*dy-(u.y-b.y)*dx)<14*len&&dist2(u,b)<85**2)
+  extra.sort((u,v)=>dist2(u,b)-dist2(v,b))
+  for(const u of extra.slice(0,2))hitUnit(a,u,types[a.i][3]*(power(a.s)+a.craft)*.6)
+  fx.push([b.x,b.y,85*dx/len,85*dy/len,7,7,1,false,5])
+ }
+}
+function strike(a,b,d){
+ const l=tech[a.s][3],burst=l&&rand(a.s)<(l===1?.15:.25)
+ const dealt=hitUnit(a,b,d*(burst?1.5:1),a.i===4)
+ if(a.ev)special(a,b,dealt)
+ if(!burst)return
+ fx.push([b.x,b.y,0,0,9,9,0])
+ for(const u of units.filter(u=>u!==b&&u.s===b.s&&u.h>0&&dist2(u,b)<=1600).sort((u,v)=>dist2(u,b)-dist2(v,b)).slice(0,2))hitUnit(a,u,types[a.i][3]*(power(a.s)+a.craft)*.25,true)
+}
+let accounts,lastPlan
+function sellSlot(s,i){
+ const k=lineup[s].lastIndexOf(i)
+ if(mode!=='run'||k<0||lineup[s].length<=1)return false
+ const cash=refund(i)
+ lineup[s].splice(k,1);gold[s]+=cash
+ accounts[s].returned+=cash;accounts[s].loss+=types[i][1]-cash
+ return true
+}
+function buy(s,i){if(mode!='run'||gold[s]<types[i][1]||lineup[s].length>=cap(s))return;accounts[s].bought+=types[i][1];gold[s]-=types[i][1];lineup[s].push(i);if(!s){if(lineup[0].length===cap(0))say('편성 완료 · 판매 후 새 병종 구매');hud()}}
+const REG=9000, GAP=420
+const stages=[
+ {name:'초반',interval:15,income:3},
+ {name:'중반',interval:12,income:4},
+ {name:'총력전',interval:10,income:5},
+ {name:'연장',interval:8,income:6}
+]
+function stage(t){return stages[t<3600?0:t<7200?1:t<REG?2:3]}
+let due
+let gems,arts,recipe,subject
+let mixPaid
+const mixCost=s=>tech[s][2]>=2?100:150, formulas=[
+ ['공격 + 공격','공격 +8%',8,0],['공격 + 체력','공격·체력 각 +4%',4,4],['체력 + 체력','체력 +8%',0,8]]
+const bonus=(s,i,k)=>arts[s][i].reduce((n,r)=>n+formulas[r][k],0)
+const legal=(s,r)=>r>=0&&r<=2&&gems[s][0]>=2-r&&gems[s][1]>=r
+function transmute(s,i,r){
+ if(gold[s]<mixCost(s)||!legal(s,r)||!lineup[s].includes(i)||arts[s][i].length>=2)return false
+ const paid=mixCost(s);gold[s]-=paid;mixPaid[s]+=paid;gems[s][0]-=2-r;gems[s][1]-=r;arts[s][i].push(r);if(!s)feedbackFX.cue(1);eventAt(s,unitName(s,i)+' 연성 '+arts[s][i].length+'회');return true
+}
+let changes,chosenPath,changeTarget,lastChange
+const changeFee=150
+function allocation(s,count=4){
+ const left=gems[s].slice(),bill=[0,0]
+ for(let j=0;j<count;j++){const color=left[0]>=left[1]?0:1;left[color]--;bill[color]++}
+ return bill
+}
+function canSwitch(s,i){
+ return lineup[s].includes(i)&&rankOf(s,i)>0&&changes[s][i]<2&&gold[s]>=changeFee&&gems[s][0]+gems[s][1]>=4
+}
+function switchPath(s,i,to){
+ if(![0,1,2].includes(to)||!canSwitch(s,i)||(rankOf(s,i)-1)%3===to)return false
+ const bill=allocation(s)
+ gold[s]-=changeFee
+ for(let j=0;j<2;j++)gems[s][j]-=bill[j]
+ changes[s][i]++;chosenPath[s][i]=to;if(!s)feedbackFX.cue(1);eventAt(s,unitName(s,i)+' 진화 변경')
+ return true
+}
+const evolutions=[
+ [['광전사','체력이 최대치의 50% 이하일 때 공격 속도 +40%.'],['성기사','공격으로 준 피해의 15%만큼 자신의 체력을 회복해요.'],['방패기사','원거리 물리 공격으로 받는 피해 −35%.']],
+ [['저격수','사거리 +10%. 적 후방 병력을 우선 조준해요.'],['마궁수','4번째 공격마다 적을 관통하는 화살을 쏴요. 뒤쪽 최대 2명에게 기본 공격력의 60% 피해.'],['석궁병','가까이 접근한 적에게 피해 +30%. 거리 48 이내에 적용돼요.']],
+ [['투창병','진화 후 새로 출격하는 투창병만 사거리 76에서 창을 던져요. 기본 공격력 18 · 적이 붙어도 자동 후퇴하지 않아요.'],['근위병','원 안의 아군 궁수·마법사 계열은 받는 피해 −10%. 방패 표시 · 중첩 불가. 반경 65 → 초월 95.'],['중갑창병','적 기병에게 받는 피해 −40%.']],
+ [['돌격기사','창병에게 저지되지 않은 첫 돌격 피해 +80%.'],['유격기병','측면 우회 후 적을 향해 이동할 때 속도 +20%. 첫 공격은 후방을 우선 노려요. 창병에게 막힐 수 있어요.'],['중갑기병','마법 피해를 40% 줄여요.']],
+ [['화염술사','공격 대상에게 3초 동안 화상 피해를 줘요. 주 대상 초당 4 피해 · 재공격 시 시간 갱신.'],['전격술사','주변 적에게 번개가 옮겨 가요. 거리 58 이내 최대 2회 · 3, 2 피해.'],['냉기술사','주 대상 혹한 · 2초간 공격 속도 −15%, 이동 속도 −10%. 중첩 없이 다시 맞으면 시간만 갱신돼요.']]]
+function evoPath(n){return n<2?0:n===2?1:2}
+function rankOf(s,i){
+ const v=arts[s][i]
+ return v.length===2?i*3+1+(chosenPath[s][i]??evoPath(v[0]+v[1])):0
+}
+function unitName(s,i){
+ const id=rankOf(s,i)
+ return id?evolutions[i][(id-1)%3][0]:types[i][0]
+}
+const commands=['총공격','철벽방어'],prices=[[500,10],[250,6]],duration=450,waitOrder=1800
+let late,choice
+function active(s,k){return late[s].until>step&&late[s].order===k}
+function canOrder(s,i,k){
+ const a=late[s],p=prices[+(k>=0)]
+ return step>=REG&&gold[s]>=p[0]&&gems[s][0]+gems[s][1]>=p[1]&&(k<0?a.main<0&&lineup[s].includes(i)&&rankOf(s,i)>0:k<2&&step>=a.next&&units.some(u=>u.s===s&&u.h>0))
+}
+function issue(s,i,k){
+ if(!canOrder(s,i,k))return false
+ const a=late[s],[cost,count]=prices[+(k>=0)],bill=allocation(s,count)
+ gold[s]-=cost;a.paid+=cost;bill.forEach((v,j)=>gems[s][j]-=v)
+ const title=k<0?unitName(s,i)+' 초월':commands[k]
+ if(k<0)a.main=i
+ else{a.until=step+duration;a.next=step+waitOrder;a.order=k;a.used++}
+ if(!s)feedbackFX.cue(k<0?5:2+k);eventAt(s,title);say((s?'적 ':'아군 ')+title+(k<0?' · 다음 출격부터':' · 15초'))
+ return true
+}
+function spawnHealth(s,i){return types[i][2]*(1+[0,.05,.15,.15][tech[s][1]]+wealth(s)+bonus(s,i,3)/100)}
+function waveStart(){
+due=step+stage(step).interval*30
+$('scout').textContent='적 출격 슬롯　'+types.map((q,i)=>q[0]+' '+lineup[1].filter(j=>j===i).length).join(' · ')
+
+wave++
+if(!isSim&&wave%3===0){
+ for(let j=0;j<2;j++){const color=rand(4)<.5?0:1;for(const bag of gems)bag[color]++}
+ if(wave===3&&lesson>=8)say('재료 2개 획득 · 하단 연성 버튼')
+}
+
+for(let s=0;s<2;s++){
+// Frontline and ranged reserves use separate ranks.
+let count=[0,0,0],pikes=0
+const guards=Math.min(2,lineup[s].filter(i=>i===2).length)
+const escort=lineup[s].some(i=>i===1||i===4)
+let roster=lineup[s].slice()
+if(tech[s][4]===3&&++extra[s]%3===0){
+ const pool=roster.slice()
+ for(let n=0;n<2&&pool.length;n++)roster.push(pool.splice(Math.floor(rand(2+s)*pool.length),1)[0])
+ if(!s)say('생산 지원 · 추가 출격')
+}
+if(!s&&roster.includes(2)&&rankOf(s,2)===8&&!shownHints.has('shieldRing')&&hints){shownHints.add('shieldRing');say('하늘색은 근위병 보호 범위 · 방패가 뜬 궁수와 마법사는 피해 10% 감소')}
+for(const i of new Set(roster))record(s,unitName(s,i))
+for(let i of roster)for(let j=0;j<types[i][7];j++){
+let rear=i===3?2:+(i===1||i===4),k=count[rear]++,rank=Math.floor(k/11)
+const flank=i===3,protect=i===2&&escort&&pikes++<guards
+let x=protect?128:flank?137-Math.floor(k/4)*19:(rear?112:172)-rank*20
+const maxH=spawnHealth(s,i);units.push({peak:late[s].main===i,ev:rankOf(s,i),shots:0,maxH,craft:bonus(s,i,2)/100,s,i,x:s?960-x:x,y:protect?((guards===1?wave%2:pikes===1)?60:300):flank?180+(k%2?1:-1)*(133-(Math.floor(k/2)%2)*19):180+([0,-1,1,-2,2,-3,3,-4,4,-5,5][k%11])*23,
+ escort:protect,wing:protect?((guards===1?wave%2:pikes===1)?60:300):0,spawn:step,h:maxH,cd:0,hit:0,swing:0,dir:1-2*s,side:k%2?1:-1})}}
+}
+// Reuse grid buckets for nearby target search and contact resolution.
+const cell=40,grid=Array.from({length:240},()=>[])
+// Binary subpixels keep reflected positions exact. Assign boundary cells from home.
+const snapMove=v=>Math.sign(v)*Math.round(Math.abs(v)*65536)/65536
+function rebuild(){
+ for(let bucket of grid)bucket.length=0
+ for(let a of units)grid[Math.floor(a.y/cell)*24+(a.s?23-Math.floor((960-a.x)/cell):Math.floor(a.x/cell))].push(a)
+}
+function around(a,r,visit){
+ const local=a.s?960-a.x:a.x,x0=Math.max(0,Math.ceil((local-r)/cell)-1),x1=Math.min(23,Math.floor((local+r)/cell))
+ const y0=Math.max(0,Math.floor((a.y-r)/cell)),y1=Math.min(9,Math.floor((a.y+r)/cell))
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)for(let u of grid[y*24+(a.s?23-x:x)])if(u!==a&&u.h>0)visit(u)
+}
+function spaceRanks(){
+ rebuild()
+ for(let a of units){
+ let px=0,py=0
+ around(a,22,u=>{
+ let dx=a.x-u.x,dy=a.y-u.y,d=dx*dx+dy*dy
+ if(a.i===3&&!a.charged&&u.i===2&&u.s!==a.s&&u.pin&&u.pin!==a) return
+ let gap=a.s===u.s?18:16
+ if(d>=gap*gap)return
+ if(!d){dy=a.side;dx=a.dir;d=2}
+ let force=.47*(gap/Math.sqrt(d)-1)
+ px+=dx*force;py+=dy*force
+ })
+ a.px=snapMove(px);a.py=snapMove(py)
+ }
+ for(let a of units){
+ a.x=Math.min(884,Math.max(76,a.x+Math.min(5,Math.max(-5,a.px))))
+ a.y=Math.min(316,Math.max(44,a.y+Math.min(5,Math.max(-5,a.py))))
+ }
+}
+let records,events,swings,trace
+const tag=u=>u.ev?evolutions[u.i][(u.ev-1)%3][0]:types[u.i][0]
+const actor=s=>s?'적':'나'
+function eventAt(s,msg){events.push(time()+'　'+actor(s)+' · '+msg)}
+function record(s,name){
+ return records[s][name]??={first:time(),damage:0,kills:0,base:0,targets:{}}
+}
+function siege(a,damage){
+ const s=a.s,v=record(s,tag(a)),enemy=1-s
+ const actual=Math.min(hp[enemy],damage)
+ if(actual>0){
+ if(hp[enemy]===4200)eventAt(s,tag(a)+' 첫 본성 타격')
+ v.base+=actual
+ const batch=swings[Math.floor((step-1)/900)]??=[0,0]
+ batch.by??=[{},{}]
+ const src=batch.by[s],n=tag(a)
+ src[n]=(src[n]||0)+actual
+ batch[s]+=actual
+ }
+ if(!enemy&&hp[0]>1050&&hp[0]-actual<=1050&&actual<hp[0])feedbackFX.cue(4)
+ hp[enemy]-=actual
+}
+function reduction(s){return (tech[s][1]===3?.9:1)*(active(s,1)?.8:1)}
+function hurt(a,d,wipe=false){
+if(collecting&&!wipe){a.pending=(a.pending||0)+d;return}
+if(!wipe)d*=reduction(a.s);if(a.h<=0)return;a.h-=d;a.hit=4
+if(a.h<=0){const v=record(1-a.s,wipe?'필살기':a.source||'본성'),n=tag(a);v.kills++;v.targets[n]=(v.targets[n]||0)+1;kills[1-a.s]++;fx.push([a.x,a.y,0,0,10,10,undefined,false,0,a.i,a.ev,a.s,wipe,a,a])}}
+const dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2
+// One cast per side. No changes to production, castle health or economy.
+let flashUntil=0,charges,pressure,castTime
+function cast(side){
+ if(mode!=='run'||!charges[side]||step<ready[side])return false
+ const targets=units.filter(u=>u.s!==side&&u.h>0)
+ if(!targets.length)return false
+ eventAt(side,'필살기 '+targets.length+'명 제거');charges[side]--;if(!side)usedUlt=true;ready[side]=step+900;if(side)castTime=time()
+ feedbackFX.ultimate(side);for(const u of targets)hurt(u,u.h,true)
+ units=units.filter(u=>u.h>0)
+ for(const u of units){u.pin=null;u.blocker=null}
+ pressure=0
+ if(side){
+  $('alertUlt').textContent='⚡ 적 필살기 발동 · 아군 '+targets.length+'명 제거'
+  remember($('alertUlt').textContent)
+  flashUntil=performance.now()+3000
+ }else say('아군 필살기 · 적군 '+targets.length+'명 제거')
+ hud()
+ return true
+}
+const escortRadius=u=>u.peak?95:65
+function time(){return Math.floor(step/1800)+':'+String(Math.floor(step/30)%60).padStart(2,'0')}
+function tick(){
+if(mode!='run')return
+step++
+if(lesson>=9&&step>REG&&step%30===0)lateAI()
+if(step%30===0){const inc=stage(step-1).income;for(let s=0;s<2;s++){const amount=inc+Number(tech[s][2]>0);accounts[s].income+=amount;gold[s]+=amount}}
+if(step%30===0)for(let s=0;s<2;s++){let b=units.find(a=>a.s!==s&&Math.abs(a.x-(s?885:75))<95);if(b)hurt(b,55)}
+if(!isSim&&step===3600||step===7200)say(stage(step).name+(step===7200?(timed?' · 체력 차이 420 미만 시 연장':' · 5분부터 무제한 결전'):'')+' · '+stage(step).interval+'초마다 출격 · 초당 '+stage(step).income+'G')
+if(isSim&&step===due&&wave<labWaves)waveStart()
+if(!isSim&&step===due&&step<END&&step!==REG)deploy()
+fx=fx.filter(p=>(p[4]-=(p[15]!==undefined&&p[6]!==1&&!quietFX.matches?1/(rate*(p[8]>=13?1.55:1)):1))>.001)
+rebuild()
+
+// One spear can pin only one rider until separation or death.
+for(const p of units)if(p.pin&&(p.pin.h<=0||dist2(p,p.pin)>48**2))p.pin=null
+const raids=[[false,false],[false,false]]
+for(const u of units)if(u.i===3&&!u.charged&&!u.blocker&&u.h>0)raids[1-u.s][+(u.side>0)]=true
+const backs=[[],[]]
+for(const u of units)if(u.i===1||u.i===4)backs[u.s].push(u)
+// Resolve both sides against one snapshot, then commit moves and damage together.
+collecting=true
+for(const u of units){
+ u.guarded=false
+ u.frozen=u.chill>=step
+ if(u.ev===8)around(u,escortRadius(u),v=>{if(v.s===u.s&&(v.i===1||v.i===4)&&dist2(u,v)<=(escortRadius(u))**2)v.protectStep=step})
+}
+for(const u of units){
+ u.guarded=u.protectStep===step
+ if(u.fire>=step&&u.burnTick===step){hitUnit(null,u,4,true);u.burnTick+=30}
+}
+// Resolve spear interception for both armies before riders read pins.
+for(let pass=0;pass<2;pass++)for(let a of units){
+if((a.i===2)!==(pass===0)||a.h<=0)continue
+const speedFactor=(active(a.s,0)?1.2:1)*(a.peak&&a.ev===7?1.15:1)*(tech[a.s][0]===3?1.15:1)*(a.ev===1&&a.h<=a.maxH/2?(a.peak?1.6:1.4):1)*(a.frozen?.85:1)
+a.nearStrike=false;a.striding=false;a.hit--;a.cd-=speedFactor;a.swing--
+let q=types[a.i],enemy=1-a.s,dx=(enemy?885:75)-a.x,dy=Math.min(238,Math.max(132,a.y))-a.y
+let d=dx*dx+dy*dy,b=null,best=Math.min(d,155**2)
+// Choose a new flank route from the living back line on every wave.
+const dir=1-2*a.s
+// Spear reach cancels the charge even if a different target is closer.
+let opening=false,guard=null,guardD=Infinity
+around(a,160,u=>{
+ if(u.s===enemy&&u.h>0){const r=dist2(a,u)
+ if(a.i===3&&!a.charged&&backs[enemy].length&&u.i===2&&u.pin&&u.pin!==a){if(r<60**2)opening=true;return}
+ if(a.i===2&&a.pin&&u.i===3&&u!==a.pin&&dist2(a,a.pin)<=32**2)return
+ if(((a.i===3&&!a.charged&&u.i===2)||(a.i===2&&u.i===3))&&r<=types[2][4]**2&&r<guardD){guard=u;guardD=r}
+ if(r<best){best=r;b=u}}
+})
+if(guard){
+ if(a.i===3){a.blocker=guard;guard.pin=a}
+ else {b=guard;best=guardD;if(!a.pin)a.pin=b;if(!b.charged&&a.pin===b)b.blocker=a}
+}
+if(a.blocker&&(a.blocker.h<=0||dist2(a,a.blocker)>48**2||a.charged))a.blocker=null
+if(a.blocker){b=a.blocker;best=dist2(a,b)}
+const scout=a.i===3&&!a.charged&&!a.blocker
+// Two outer guards hold the flanks while their ranged rank advances.
+let cover=false,holdingWing=false
+// A javelin escort must keep a valid target instead of walking past throwing range.
+const throwing=a.ev===7
+if(a.escort&&!guard&&backs[a.s].length&&best>32**2&&!(throwing&&b&&best<=76**2)){
+ let horse=null,near=160**2
+ around(a,160,u=>{
+  if(u.s!==a.s&&u.i===3&&Math.abs(u.y-a.y)<85&&dist2(a,u)<near){horse=u;near=dist2(a,u)}
+ })
+ if(horse){b=horse;best=near}
+ else if(Math.abs(dx)>155){
+  // A guard without cavalry to intercept stays with its ranged line.
+  let lead=Infinity
+  for(const u of backs[a.s])if(u.h>0)lead=Math.min(lead,(a.x-u.x)*dir)
+  if(raids[a.s][+(a.wing>180)]&&Number.isFinite(lead)){
+   // Stay one interception radius ahead of the exposed archers until the rider commits.
+   b=null;cover=true;holdingWing=true;dx=dir*(57-lead);dy=a.wing-a.y;d=dx*dx+dy*dy
+   if(d<=9**2)continue
+  }
+  else if(lead<74&&!a.joined){b=null;cover=true;dy=0;d=dx*dx}
+  else {
+   a.joined=true
+   if(!b){
+    cover=true
+    dx=dir*Math.max(-48,Math.min(48,60-lead))
+    dy=180-a.y;d=dx*dx+dy*dy
+    if(d<=q[4]*q[4])continue
+   }
+  }
+ }
+}
+let wingRun=false
+if(scout){
+ const wing=a.ev===11?(a.side<0?44:316):(a.side<0?47:313)
+ let target=null,score=Infinity
+ for(const u of backs[enemy]){
+  if(u.h<=0||(u.x-a.x)*dir < -48)continue
+  const cost=Math.abs(u.x-a.x)+Math.abs(u.y-wing)*.7
+  if(cost<score){score=cost;target=u}
+ }
+ if(target){
+  const lead=(target.x-a.x)*dir
+  if(a.ev===11||!b||best>23**2||b.i===1||b.i===4){
+   if(!opening&&lead>(a.ev===11?20:42)&&Math.abs(target.y-wing)>32){
+    b=null;wingRun=true;dx=dir*Math.min(70,lead);dy=wing-a.y;d=dx*dx+dy*dy
+   }else if(a.ev===11||!b||best>23**2){b=target;best=dist2(a,target)}
+  }
+ }
+}
+if(a.ev===4){
+ let nearest=Infinity
+ for(const u of backs[enemy])if(u.h>0&&dist2(a,u)<=sniperRange**2&&dist2(a,u)<nearest){nearest=dist2(a,u);b=u;best=nearest}
+}
+if(b){dx=b.x-a.x;dy=b.y-a.y;d=best}
+d=Math.sqrt(d)
+// The cover waypoint is not a combat target.
+if(throwing&&cover&&!b&&d<=q[4]&&!holdingWing)continue
+if(holdingWing||(throwing&&cover&&!b)||d>(a.ev===4?sniperRange:a.ev===7?76:q[4])){
+ let speed=q[5]*dt*(a.ev===11&&b?1.2:1)*(a.frozen?.9:1)*(scout&&b&&(b.i===1||b.i===4)?1.4:1);if(a.i===3&&step-a.spawn<38)speed*=.25
+ let vx=dx/d,vy=dy/d
+ if(!cover&&!wingRun&&!b&&Math.abs(dx)>165){vx=1-2*a.s;vy=0}
+ // Slide around a blocked ally instead of pushing straight through.
+ if(!cover&&!a.blocker&&!wingRun&&q[4]<60&&a.px*vx+a.py*vy<-.65){
+ let sign=a.y<80?1:a.y>280?-1:a.side
+ vy=vy*.35+.85*sign;vx*=.55
+ }
+ a.nearStrike=a.cd<6&&d<(a.ev===4?sniperRange:a.ev===7?76:q[4])+speed*.15;a.striding=true;a.moveX=vx*speed;a.moveY=vy*speed
+}else if(a.cd<=0){
+feedbackFX.impact(a.i,a.ev);a.swing=6;a.dir=dx===0?dir:dx>0?1:-1
+a.cd=(a.cd> -speedFactor?a.cd:0)+[21,28,24,26,36][a.i];const life=a.ev===7?11:[7,8,6,7,8][a.i];fx.push([a.x,a.y,dx,dy,life,life,a.i,!!(b&&a.i===3&&!a.charged&&b.i!==2),a.ev,,,,,a,b]);crownFX.start(a,fx[fx.length-1])
+if(b){
+let impact=a.i===3&&!a.charged&&b.i!==2?16:0
+a.charged=true
+strike(a,b,(a.ev===10&&impact?(a.peak?2.2:1.8):a.ev===6&&d<=48?(a.peak?1.5:1.3):a.peak&&a.ev===4&&b.h<=b.maxH/2?1.2:a.peak&&a.ev===11&&(b.i===1||b.i===4)?1.25:1)*(power(a.s)+a.craft)*(q[3]*(q[6]===b.i?(a.i===4?1.6:1.8):1)+impact))
+if(a.i===4){
+ const nearby=units.filter(u=>u!==b&&u.h>0&&u.s===enemy&&dist2(u,b)<32**2)
+ nearby.sort((x,y)=>dist2(x,b)-dist2(y,b))
+ for(const u of nearby.slice(0,3))hitUnit(a,u,8*(power(a.s)+a.craft),true)
+}}
+else siege(a,Math.round(q[3]*(power(a.s)+a.craft))*(step>REG?2:1))}}
+collecting=false
+for(const a of units){
+ if(a.moveX||a.moveY){if(a.i===1||a.i===2||a.i===4)a.walkTravel=(a.walkTravel??((a.spawn+Math.round(a.y))%40))+Math.hypot(a.moveX,a.moveY);a.x+=snapMove(a.moveX);a.y+=snapMove(a.moveY);a.moveX=a.moveY=0}
+ if(a.heal){a.h=Math.min(a.maxH,a.h+a.heal);a.heal=0}
+ if(a.pending){
+ const share=Math.min(reduction(a.s),a.h/a.pending)
+ for(const n in a.credits)record(1-a.s,n).damage+=share*a.credits[n]
+ a.credits=null;hurt(a,a.pending);a.pending=0;a.source=null;a.topHit=0}
+}
+units=units.filter(a=>a.h>0)
+spaceRanks()
+if(step%30===0)trace.push([step,...hp])
+
+if(step===REG&&Math.abs(hp[0]-hp[1])<GAP)deploy()
+if(!hp[0]||!hp[1]||step>=END||step===REG&&Math.abs(hp[0]-hp[1])>=GAP)mode='end'
+}
+late=[0,1].map(()=>({main:-1,order:-1,paid:0,used:0,until:0,next:0}));trace=[[0,4200,4200]];records=[{},{}];events=[];swings={};accounts=[0,1].map(()=>({income:0,bought:0,returned:0,loss:0}));mixPaid=[0,0];changes=[0,1].map(()=>types.map(()=>0));chosenPath=[0,1].map(()=>types.map(()=>null));lastChange=-10;gems=[[0,0],[0,0]];arts=[0,1].map(()=>types.map(()=>[]));$('lab').hidden=true;$('forge').hidden=true;tech=[[0,0,0,0,0],[0,0,0,0,0]];extra=[0,0];ready=[0,0];due=450;flashUntil=0;$('alertUlt').textContent='';castTime=null;charges=[1,1];pressure=0;seed=17;rolls=[];units=[];fx=[];hp=[4200,4200];gold=[135,135];lineup=[[0,1],[0,1]];kills=[0,0];step=acc=wave=0;rate=1;
+seed=seed0;mode='run';waveStart()
+function command(s,a,i,j){
+ if(mode!=='run'||![0,1].includes(s))return false
+ if(a==='ult')return cast(s)
+ if(!Number.isInteger(i)||i<0||i>4)return false
+ if(a==='buy'){const n=lineup[s].length;buy(s,i);return lineup[s].length>n}
+ if(a==='sell')return sellSlot(s,i)
+ if(a==='up')return upgrade(s,i)
+ if(a==='peak')return issue(s,i,-1)
+ if(a==='order'&&i<2)return issue(s,-1,i)
+ if(![0,1,2].includes(j))return false
+ if(a==='mix')return transmute(s,i,j)
+ if(a==='change')return switchPath(s,i,j)
+ return false
+}
+function view(side){
+ const pair=a=>[a[side],a[1-side]]
+ return {step,wave,due,hp:pair(hp),gold:gold[side],tech:pair(tech),late:pair(late),gems:gems[side],mix:mixCost(side),charges:charges[side],ready:ready[side],limit:cap(side),counts:pair(lineup).map(row=>types.map((_,i)=>row.filter(x=>x===i).length)),names:types.map((_,i)=>unitName(side,i)),arts:arts[side].map(x=>x.length),
+ units:units.map(u=>[u.s^side,u.i,u.ev,+(side?960-u.x:u.x).toFixed(1),+u.y.toFixed(1),Math.ceil(u.h),Math.ceil(u.maxH),side?-u.dir:u.dir,u.swing,u.hit,+u.striding,Math.round(u.walkTravel||0),u.spawn,+u.peak,+u.guarded,+u.frozen]),
+ fx:fx.map(f=>{let z=f.slice(0,13);if(side){z[0]=960-z[0];z[2]*=-1;if(z[11]!=null)z[11]^=1}return z})}
+}
+return {tick,view,command,get done(){return mode==='end'},get result(){return hp[0]===hp[1]||Math.min(...hp)>0&&Math.abs(hp[0]-hp[1])<GAP?2:+(hp[1]>hp[0])}}
+}
+
+
+const $=id=>document.getElementById(id),btn=(p,t,f)=>{let b=document.createElement('button');b.textContent=t;b.onclick=f;p.append(b);return b}
+const emojis=['👋 잘 부탁해!','😂 ㅋㅋㅋ','😮 잘한다!','🔥 가즈아!','🤝 좋은 경기!']
+let auth={},s,pending=false,queue=[],loaded=false,timer,trade=false,seen=0
+function toast(t){clearTimeout(timer);$('toast').textContent=t;timer=setTimeout(()=>$('toast').textContent='',2000)}
+$('code').value=new URLSearchParams(location.search).get('room')||''
+if($('code').value)$('create').hidden=true
+$('nick').value=localStorage.duelNick||JSON.parse(localStorage['sideq.game001.lobby.preview.1']||'{}')?.nick||''
+const act=(a,x,y)=>{queue.push({a,x,y});pump()}
+for(let a of ['make','join'])$(a).onclick=()=>{
+ if(!$('nick').value.trim())return toast('닉네임을 입력하세요')
+ localStorage.duelNick=$('nick').value
+ queue.push({a,name:$('nick').value,code:$('code').value,speed:+$('speed').value,goal:+$('goal').value});pump()
+}
+$('share').onclick=async()=>{const link=location.href;try{if(navigator.share)return await navigator.share({title:'카운터 크라운',url:link});await navigator.clipboard.writeText(link);toast('복사했어요')}catch(e){if(e.name==='AbortError')return;prompt('초대 주소를 복사하세요',link)}}
+$('leave').onclick=()=>act('leave')
+$('give').onclick=()=>{if(confirm('이번 판을 항복할까요?'))act('give')}
+$('ready').onclick=()=>act('ready')
+$('ult').onclick=()=>act('ult')
+$('sell').onclick=()=>{$('sell').classList.toggle('on',trade=!trade)}
+for(let i=0;i<5;i++)btn($('buy'),'…',()=>{act(trade?'sell':'buy',i);trade=false;$('sell').classList.remove('on')})
+function menu(labels,fn){
+ const p=$('tools');p.replaceChildren();p.hidden=false
+ labels.forEach((t,i)=>btn(p,t,()=>{p.hidden=true;fn(i)}));btn(p,'닫기',()=>p.hidden=true)
+}
+$('emoji').onclick=()=>menu(emojis,i=>act('emoji',i))
+$('up').onclick=()=>menu(['군사','방어','경제','마법','생산'].map((t,i)=>t+' Lv.'+s.game.tech[0][i]),i=>act('up',i))
+$('mix').onclick=()=>{let g=s.game;menu(g.names.map((n,i)=>n+' '+g.arts[i]+'/2'),i=>g.arts[i]===2?menu([['광전사','성기사','방패기사'],['저격수','마궁수','석궁병'],['투창병','근위병','중갑창병'],['돌격기사','유격기병','중갑기병'],['화염술사','전격술사','냉기술사']][i].map(n=>n+' 150G ◆4'),j=>act('change',i,j)):menu(['공격 2','공격 1 · 체력 1','체력 2'].map(n=>n+' / '+g.mix+'G'),j=>act('mix',i,j)))}
+$('order').onclick=()=>menu(['총공격 250G ◆6','철벽방어 250G ◆6','초월 500G ◆10'],i=>i===2?menu(s.game.names,j=>act('peak',j)):act('order',i))
+function render(){
+ const i=s.side,j=1-i,g=s.game
+ $('home').hidden=true;$('room').hidden=!!g;$('match').hidden=!g
+ if(s.err)toast(s.err)
+ if(s.emote&&s.emote.until!==seen){seen=s.emote.until;toast(s.names[s.emote.by]+' · '+emojis[s.emote.x])}
+ if(!g){$('share').hidden=!!s.names[1];
+ $('tools').hidden=true;trade=false;$('sell').classList.remove('on')
+ $('state').textContent=s.phase==='count'?'⚔ '+Math.max(1,s.count):s.phase==='wait'?'결투의 방 '+s.code:(s.phase==='done'?'최종 ':'이번 판 ')+(s.winner===2?'무승부':s.winner===i?'승리':'패배')
+ $('rules').textContent=s.speed+'배속 · '+(s.goal===1?'단판':'3판 2선승')+' · 5분 + 연장 1분'
+ $('teams').textContent=[0,1].map(k=>s.names[k]?s.names[k]+' '+s.score[k]+'승 '+(s.ready[k]?'✓':''):'상대 입장 대기').join('　⚔　')
+ $('ready').disabled=!loaded||s.ready[i]||s.phase==='count';$('ready').textContent=!loaded?'전장 준비 중':s.ready[i]?'준비 완료':s.phase==='done'?'재대결':s.phase==='between'?'다음 판 준비':'동의하고 준비'
+ return}
+ $('ally').textContent=s.names[i]+' '+g.hp[0];$('enemy').textContent=g.hp[1]+' '+s.names[j]
+ $('clock').textContent=s.stalled?'연결 대기':s.score[i]+' : '+s.score[j]+'　'+Math.floor(g.step/1800)+':'+String(Math.floor(g.step/30)%60).padStart(2,'0')+'　'+s.speed+'×'
+ $('money').textContent=g.gold+'G · '+g.counts[0].reduce((a,b)=>a+b)+'/'+g.limit
+ $('up').textContent='본성 '+(([150,200,250,300,400][g.tech[0].reduce((a,b)=>a+b)]||'완료'))
+ $('mix').textContent='연성 ⚔'+g.gems[0]+' 🛡'+g.gems[1]
+ $('ult').textContent='필살기 '+g.charges;$('ult').disabled=!g.charges||g.ready>g.step
+ $('order').disabled=g.step<9000
+ Array.from($('buy').children).forEach((b,k)=>b.textContent=g.names[k]+' ×'+g.counts[0][k]+' · '+[60,60,50,65,90][k]+'G')
+ if(loaded)$('field').contentWindow.paint(g)
+}
+let sim,round=-1,log=[],step=0,index=0,target=0,next=0,last=0
+function sync(data){
+ if(round!==data.round){round=data.round;log=[];sim=null;queue=[]}
+ if(data.log[0]?.[0]<=step)sim=null
+ log.push(...data.log)
+ s=data
+ if(s.phase==='play'){
+ if(!sim){sim=Battle(s.seed);step=index=0;last=performance.now()}
+ target=s.tick
+ s.game=sim.view(s.side)
+ }else sim=null
+ render()
+}
+function animate(now){
+ requestAnimationFrame(animate)
+ if(!sim||!loaded||now-last<30)return
+ let budget=Math.min(45,Math.max(1,Math.round((now-last)*.03*s.speed)+(target-step>20*s.speed?8:0)))
+ last=now
+ while(step<target&&!sim.done&&budget--){
+ step++
+ while(log[index]?.[0]===step){
+ const [,side,a,x,y]=log[index++]
+ if(!sim.command(side,a,x,y)&&side===s.side&&target-step<90)toast('조건이나 보유 자원을 확인하세요')
+ }
+ sim.tick()
+ }
+ s.game=sim.view(s.side)
+ render()
+ if(sim.done&&!s.accepted&&!pending&&!queue.length)act('result',sim.result)
+ if(sim.done)$('clock').textContent='결과 확인 중'
+}
+requestAnimationFrame(animate)
+const path=location.pathname, session='cc51.'+$('code').value
+if($('code').value&&sessionStorage[session])auth=JSON.parse(sessionStorage[session])
+async function pump(){
+ if(pending||(!auth.key&&!queue.length)||(!queue.length&&Date.now()<next))return
+ pending=true
+ const req=queue.shift()||{a:'poll'}
+ try{
+ const r=await fetch('https://sideq-game001-rank.whitecider128.chatgpt.site/duel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,round,since:log.length,...req}),signal:AbortSignal.timeout(6000)})
+ if(!r.ok)throw Error(r.status)
+ const data=await r.json()
+ if(data.ended){delete sessionStorage['cc51.'+auth.code];if(req.a!=='leave')alert(data.error||'방이 닫혔어요');location.replace(path);return}
+ if(data.error)return toast(data.error)
+ if(!auth.key){
+ auth={key:data.key,code:data.code}
+ sessionStorage['cc51.'+data.code]=JSON.stringify(auth)
+ history.replaceState(null,'',path+'?room='+data.code)
+ queue=[]
+ }
+ loaded=!!$('field').contentWindow.paint
+ sync(data)
+ }catch(e){console.error(e);toast('연결 확인 중 · 입력이 반영됐는지 확인하세요')}
+ finally{pending=false;next=Date.now()+(s?.phase==='play'?350:s?.phase==='count'?240:1100)}
+}
+setInterval(pump,60)
+</script></html>
