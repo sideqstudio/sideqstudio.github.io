@@ -536,10 +536,10 @@ const path=location.pathname, session='cc51.'+$('code').value
 if($('code').value&&sessionStorage[session])auth=JSON.parse(sessionStorage[session])
 async function pump(){
  if(pending||(!auth.key&&!queue.length)||(!queue.length&&Date.now()<next))return
- pending=true
+ pending=true;$('make').disabled=$('join').disabled=true
  const req=queue.shift()||{a:'poll'}
  try{
- const r=await fetch('https://sideq-game001-rank.whitecider128.chatgpt.site/duel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,round,since:log.length,...req}),signal:AbortSignal.timeout(6000)})
+ const r=await fetch('https://sideq-game001-rank.whitecider128.chatgpt.site/duel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,round,since:log.length,...req}),signal:AbortSignal.timeout(20000)})
  if(!r.ok)throw Error(r.status)
  const data=await r.json()
  if(data.ended){delete sessionStorage['cc51.'+auth.code];if(req.a!=='leave')alert(data.error||'방이 닫혔어요');location.replace(path);return}
@@ -553,7 +553,7 @@ async function pump(){
  loaded=!!$('field').contentWindow.paint
  sync(data)
  }catch(e){console.error(e);toast('연결 확인 중 · 입력이 반영됐는지 확인하세요')}
- finally{pending=false;next=Date.now()+(s?.phase==='play'?350:s?.phase==='count'?240:1100)}
+ finally{pending=false;$('make').disabled=$('join').disabled=false;next=Date.now()+(s?.phase==='play'?350:s?.phase==='count'?240:1100)}
 }
 setInterval(pump,60)
 </script></html>
